@@ -3,6 +3,31 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.112.2 — 2026-11-29
+
+- **CLI `paas-apps` 2.112.2**, vérifiée contre l’API client **2.112.2** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.112.2 : le commit où la plateforme intègre la liste d’un sous-module déclaré se construit ; le refus
+  d’une résolution Composer donne d’abord le problème que Composer nomme.
+
+## v2.112.1 — 2026-11-29
+
+- **CLI `paas-apps` 2.112.1**, vérifiée contre l’API client **2.112.1** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.112.1 : la liste des fichiers d’un sous-module déclaré se produit au poussage ; la montée déclarée d’un
+  build Gradle l’emporte aussi sur un classpath que le script du build lit pendant son évaluation.
+
+## v2.112.0 — 2026-11-28
+
+- **CLI `paas-apps` 2.112.0**, vérifiée contre l’API client **2.112.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.112.0 : un sous-module déclaré (`source.gitlinks`) se lit
+  au plan par la liste de ses fichiers que la plateforme publie ; `build.python.packages` pose un dossier de l’arbre
+  sous le nom de paquet que le backend installe ; une extension native maturin se construit hors réseau (catalogue
+  `2026.11.28.python.5`) ; les catalogues C `2026.11.28.c.7` et `2026.11.28.c.8` ; un refus n’est plus coupé au
+  milieu d’un mot ; la montée déclarée d’un build Gradle l’emporte sur la version que force le build ; une montée
+  Composer au-delà d’une exigence exacte est refusée au plan ; le refus d’une fermeture nomme chaque entrée changée.
+
 ## v2.111.1 — 2026-11-28
 
 - **CLI `paas-apps` 2.111.1**, vérifiée contre l’API client **2.111.1** : le contrat public garde ses 446

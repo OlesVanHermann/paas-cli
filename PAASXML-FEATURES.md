@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-11-28 : plateforme v2.111.1, CLI 2.111.1, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-11-29 : plateforme v2.112.2, CLI 2.112.2, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1311,6 +1311,35 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Règle de confiance de pnpm nommée, corrigé (v2.111.1) | Quand une montée déclarée laisse une instance sous sa version et que le `pnpm-workspace.yaml` de l'arbre pose `trustPolicy: no-downgrade` sans exclure cette version, le refus nomme aussi cette règle, autre cause possible à côté de la plage de ce qui la demande. |
 | Migrations refusées au plan de l'installateur, corrigé (v2.111.1) | Une migration que l'étape ne peut décider est « refused » au plan, comptée à part, et le plan sort en erreur ; le refus nomme `--migrations-applied-through N`, N la dernière migration posée à la main, et la plus récente migration dont les objets sont là. |
 | Ruby 4.0.10, corrigé (v2.111.1) | Le catalogue `2026.11.28.ruby40.2` sert `ruby40-bundler-offline-v1` sur Ruby 4.0.10 et nginx-mainline 1.31.10, qui corrigent les failles de Ruby 4.0.9 et de nginx-mainline 1.31.8 ; une app sur ce catalogue déclare `runtime_version` 4.0.10. |
+
+## 5 novemoctogies. v2.112.0 (en production depuis le 2026-11-28)
+
+| Fonction | Ce qui change |
+|---|---|
+| Sous-module lu par la liste de ses fichiers (v2.112.0) | Un sous-module déclaré (`source.gitlinks`) se lit au plan par la liste de ses fichiers que la plateforme publie (`paas/dependencies/<chemin>/gitlink.json`, au commit déclaré : ses entrées et ses manifestes et verrous), produite au premier poussage comme une liste de dépendances. Un frontal Yarn d'un build Go qui vit dans un sous-module se planifie sans recopie ; le build vérifie que ce sont les fichiers du sous-module acquis. |
+| Ramasse-miettes du registre (v2.112.0) | Le ramasse-miettes de Harbor rend la place des images supprimées. `paas-control-plane registry-gc` vérifie d'abord chaque image employée (services, déploiements gardés, catalogues), fait un essai à blanc, puis passe avec `--apply` ; le plan de contrôle fait ce passage chaque dimanche à 03:00Z après la vérification, réglable par `PAAS_REGISTRY_GC_PASSES=dry-run`. Trois mesures : place à rendre, images non vivantes, place rendue. |
+| Extension native maturin (v2.112.0) | Une extension native de l'arbre construite par maturin (PyO3) se construit hors réseau, sur l'outillage Rust que publie le catalogue `2026.11.28.python.5`. |
+| `build.python.packages` (v2.112.0) | Pose un dossier de l'arbre sous le nom de paquet que le backend de l'app installe (16 au plus) : l'app et ses commandes importent ce nom dans l'image servie. |
+| Bibliothèques C, c.7 et c.8 (v2.112.0) | Le catalogue `2026.11.28.c.7` publie libigloo 0.9.5, construite hors réseau depuis l'archive de Xiph ; le catalogue `2026.11.28.c.8` sert les bibliothèques natives depuis l'index signé de Wolfi du 28/11, avec libxslt 1.1.45-r8. |
+| Refus non coupés, corrigé (v2.112.0) | Le texte d'un refus n'est plus coupé à 1 000 caractères au milieu d'un mot : un refus seul en garde 4 096, et une coupe dit combien de caractères elle laisse. |
+| Frontal Yarn d'un build Go, corrigé (v2.112.0) | Le refus d'un frontal Yarn sans son verrou nomme le verrou attendu, l'absence de projet déclaré, et le sous-module déclaré qui le porte. |
+| Montée Gradle et force du build, corrigé (v2.112.0) | La montée déclarée d'un build Gradle l'emporte sur la version que force le script du build lui-même. |
+| Montée Composer au-delà d'une exigence exacte, corrigé (v2.112.0) | Une montée au-delà d'une exigence exacte du `composer.json` racine est refusée au plan, la version forcée qui la permet nommée ; jusqu'ici la production de la liste échouait après le plan. |
+| Entrées changées d'une fermeture, corrigé (v2.112.0) | Python et Node : le refus d'une fermeture publiée nomme chaque fichier d'entrée changé ou ajouté, et non plus le premier seul. |
+
+## 5 nonagies. v2.112.1 (en production depuis le 2026-11-29)
+
+| Fonction | Ce qui change |
+|---|---|
+| Liste d'un sous-module produite au poussage, corrigé (v2.112.1) | La liste des fichiers d'un sous-module déclaré (`paas/dependencies/<chemin>/gitlink.json`) se produit au poussage ; jusqu'ici sa production était refusée (`ENV_DEPENDENCY_REQUEST_INVALID: url`). |
+| Montée Gradle et classpath lu à l'évaluation, corrigé (v2.112.1) | La montée déclarée d'un build Gradle l'emporte aussi quand le script du build résout un classpath pendant son évaluation (un manifeste de jar qui liste le classpath d'exécution) ; jusqu'ici l'image gardait la version que le script force. |
+
+## 5 unnonagies. v2.112.2 (en production depuis le 2026-11-29)
+
+| Fonction | Ce qui change |
+|---|---|
+| Commit de la liste d'un sous-module, corrigé (v2.112.2) | Le commit où la plateforme intègre la liste des fichiers d'un sous-module déclaré se construit : le plan de contrôle détecte l'arbre par cette liste, comme il le planifie ; jusqu'ici il refusait ce commit, que la CLI admet (`ENV_GO_FRONTEND_COMPOSITION_REQUIRED` pour un frontal Yarn dans le sous-module). |
+| Refus de Composer, corrigé (v2.112.2) | Le refus d'une résolution donne d'abord le problème que Composer nomme (le paquet ou l'extension en cause), sans la liste des fichiers `.ini` de PHP, et dit sa coupe ; jusqu'ici il n'en gardait que la fin. |
 
 ## 6. Prévu
 
