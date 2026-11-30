@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-11-29 : plateforme v2.112.2, CLI 2.112.2, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-11-30 : plateforme v2.112.5, CLI 2.112.5, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1340,6 +1340,25 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 |---|---|
 | Commit de la liste d'un sous-module, corrigé (v2.112.2) | Le commit où la plateforme intègre la liste des fichiers d'un sous-module déclaré se construit : le plan de contrôle détecte l'arbre par cette liste, comme il le planifie ; jusqu'ici il refusait ce commit, que la CLI admet (`ENV_GO_FRONTEND_COMPOSITION_REQUIRED` pour un frontal Yarn dans le sous-module). |
 | Refus de Composer, corrigé (v2.112.2) | Le refus d'une résolution donne d'abord le problème que Composer nomme (le paquet ou l'extension en cause), sans la liste des fichiers `.ini` de PHP, et dit sa coupe ; jusqu'ici il n'en gardait que la fin. |
+
+## 5 duononagies. v2.112.3 (en production depuis le 2026-11-29)
+
+| Fonction | Ce qui change |
+|---|---|
+| Diagnostic d'une release qui ne reste pas prête, corrigé (v2.112.3) | L'extrait du journal cite la fin de l'exécution du processus qui s'est arrêtée, lue pendant la fenêtre de stabilité, et non plus la réponse du kubelet pour une exécution qu'il ne sert plus ; sans journal lisible, le diagnostic le dit et renvoie à `paas logs`. Un processus déclaré qui s'arrête de lui-même en erreur (code 1 à 125), ses lignes à l'appui ou sans exécution lisible, est une piste côté client (`process_exited`, présumée) ; jusqu'ici la plateforme se présumait en faute. |
+
+## 5 tresnonagies. v2.112.4 (en production depuis le 2026-11-30)
+
+| Fonction | Ce qui change |
+|---|---|
+| Montée pnpm d'un paquet du catalogue de l'espace de travail, corrigée (v2.112.4) | Une montée déclarée (`build.node.dependency_updates`) d'un paquet que le catalogue tient (`catalog:`) est vérifiée dès le plan par la plage de ce catalogue ; une épingle exacte du catalogue y est refusée avec son remède (la version forcée, ou la montée de l'entrée du catalogue). La révision monte l'entrée, résolue de nouveau dans sa plage ; un refus de la révision nomme toutes les dépendances directes laissées en dessous et il est imputé à la plateforme. |
+| pnpm 12 de l'arbre servi tel quel, corrigé (v2.112.4) | Les catalogues `2026.11.29.node.13` et `2026.11.29.node-libraries.8` publient chaque pnpm 12 de 12.12.0 à 12.24.0 : sur ces deux lignes, un arbre qui épingle l'un d'eux (`packageManager`, avec ou sans son `+sha512`) tourne sous son propre pnpm, et non plus sous 12.11.2. Une révision qui rebranche les pairs d'un paquet non monté est refusée comme telle, sans montée à déclarer. |
+
+## 5 quattuornonagies. v2.112.5 (en production depuis le 2026-11-30)
+
+| Fonction | Ce qui change |
+|---|---|
+| Liste pnpm produite fidèle au verrou, corrigé (v2.112.5) | Une liste de dépendances produite pour des montées ou des versions forcées garde, pour chaque paquet qu'elles ne touchent pas, l'entrée du verrou de l'arbre (`hasBin`, plages des pairs) : le binaire d'une dépendance n'y manque plus à un script d'installation déclaré. Une liste qui changerait une telle entrée est refusée à sa livraison, imputée à la plateforme. |
 
 ## 6. Prévu
 

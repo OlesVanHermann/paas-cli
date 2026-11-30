@@ -3,6 +3,27 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.112.5 — 2026-11-30
+
+- **CLI `paas-apps` 2.112.5**, vérifiée contre l’API client **2.112.5** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.112.5 : une liste pnpm produite garde l’entrée du verrou de l’arbre pour chaque paquet que ses montées et
+  ses versions forcées ne touchent pas.
+
+## v2.112.4 — 2026-11-30
+
+- **CLI `paas-apps` 2.112.4**, vérifiée contre l’API client **2.112.4** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.112.4 : une montée pnpm d’un paquet que tient le catalogue de l’espace de travail est vérifiée au plan et
+  montée par la révision ; les lignes pnpm de Node 24 servent le pnpm 12 de l’arbre jusqu’à 12.24.0.
+
+## v2.112.3 — 2026-11-29
+
+- **CLI `paas-apps` 2.112.3**, vérifiée contre l’API client **2.112.3** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.112.3 : le diagnostic d’une release qui ne reste pas prête cite les lignes du processus arrêté, et la
+  sortie en erreur d’un processus déclaré est une piste côté client.
+
 ## v2.112.2 — 2026-11-29
 
 - **CLI `paas-apps` 2.112.2**, vérifiée contre l’API client **2.112.2** : le contrat public garde ses 446
