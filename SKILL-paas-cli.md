@@ -5,7 +5,7 @@ description: Utilise la CLI `paas-apps` du PaaS di2amp pour agir sur le PaaS dep
 
 # CLI `paas-apps` du PaaS di2amp
 
-`paas-apps` (2.112.5, API 2.112.5) pilote l'API tenant du PaaS di2amp ; sa
+`paas-apps` (2.118.2, API 2.118.2) pilote l'API tenant du PaaS di2amp ; sa
 version suit celle de la plateforme. Elle offre deux niveaux :
 - des **commandes métier** lisibles : session, applications, builds,
   releases, processus (`ps`), valeurs à fournir (`secrets`), diagnostic des

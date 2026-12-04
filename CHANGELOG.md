@@ -3,6 +3,109 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.118.2 — 2026-12-04
+
+- **CLI `paas-apps` 2.118.2**, vérifiée contre l’API client **2.118.2** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.118.2 : une correction : la provenance des listes produites sort de l'arbre des tests avant leur préparation.
+
+## v2.118.1 — 2026-12-04
+
+- **CLI `paas-apps` 2.118.1**, vérifiée contre l’API client **2.118.1** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.118.1 : six corrections : `build.node.runtime_exclude_paths` sur la recette pnpm, pnpm 11.6.0 publié par la
+  ligne Node 24 / pnpm, la provenance des listes produites hors du contexte de build, les tags pnpm gardés pendant une
+  révision, le remède d'un refus de révision pnpm, et les constats du détecteur de secrets nommés dans le refus du scan.
+
+## v2.118.0 — 2026-12-03
+
+- **CLI `paas-apps` 2.118.0**, vérifiée contre l’API client **2.118.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.118.0 : quatre nouveautés et une correction : les ressources du build servies à l'adresse que le build
+  demande (`assets.served_url`), la montée npm du projet servi à côté des autres projets du build et dans la plage des
+  overrides de l'app, la chaîne d'outils Python 3.12.16 v5 ; et les mots du refus d'une bibliothèque d'exécution Node.
+
+## v2.117.1 — 2026-12-02
+
+- **CLI `paas-apps` 2.117.1**, vérifiée contre l’API client **2.117.1** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.117.1 : une correction : le relais MySQL local des apps PHP (1045 pour un compte inconnu, et un compte de
+  sha256_password connecté par le relais).
+
+## v2.117.0 — 2026-12-02
+
+- **CLI `paas-apps` 2.117.0**, vérifiée contre l’API client **2.117.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.117.0 : trois ajouts et trois corrections : les extensions PHP dont Composer ignore
+  l’exigence (`build.php.composer_ignore_extensions`), un vendor livré mis à jour en place depuis le verrou révisé, et
+  en Yarn berry un paquet remplacé par un paquet publié sous un autre nom (`nom=cible@X.Y.Z`) ; le relais MySQL local
+  (première connexion après le démarrage du serveur, 1045 pour un compte inconnu) et l’installation de production
+  Yarn berry sans les greffons du projet.
+
+## v2.116.2 — 2026-12-02
+
+- **CLI `paas-apps` 2.116.2**, vérifiée contre l’API client **2.116.2** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.116.2 : une correction : un vendor livré que la plateforme reconstruit retrouve l’autoloader de tous les paquets de
+  production de son verrou.
+
+## v2.116.1 — 2026-12-02
+
+- **CLI `paas-apps` 2.116.1**, vérifiée contre l’API client **2.116.1** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.116.1 : trois corrections : la révision OpenSSL 3.5.10 des recettes PHP, les fichiers générés d’un vendor livré gardés à sa
+  reconstruction pour ses paquets inchangés, et les en-têtes déclarés d’une étape HTTP portés aussi par le GET qui lit
+  son formulaire.
+
+## v2.116.0 — 2026-12-01
+
+- **CLI `paas-apps` 2.116.0**, vérifiée contre l’API client **2.116.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.116.0 : une clé ajoutée, `runtime.python_package_overrides` (versions forcées des paquets Python de l’image),
+  `build.php.composer_moved` étendue (un paquet sans archive pris sur Codeberg ou un hôte GitLab), Yarn 4.12.0 servi, et
+  quatre corrections : un module Go utilisé pour deux chemins nommé côté client, un paquet Go qu’aucun binaire n’atteint
+  laissé hors du vendor, un contrôle HTTP interrompu par un signal nommé, un fichier de l’arbre absent au démarrage
+  classé côté client.
+
+## v2.115.0 — 2026-12-01
+
+- **CLI `paas-apps` 2.115.0**, vérifiée contre l’API client **2.115.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.115.0 : une clé ajoutée, `build.go.module_replacements` (un module Go remplacé par sa branche maintenue), les paquets
+  système d’une app Node 24.22.3 servis sur l’image jumelle, et six corrections : un mot de passe annoncé par une commande
+  masqué au journal, les listes Yarn berry et Composer produites admises par leurs propres contrôles, les paquets qui
+  retiennent une montée Composer nommés, le paquet que pip préparait nommé.
+
+## v2.114.1 — 2026-12-01
+
+- **CLI `paas-apps` 2.114.1**, vérifiée contre l’API client **2.114.1** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.114.1 : deux corrections, des scripts d’installation sur une liste que la plateforme produit (le lanceur reçoit la liste
+  après un séparateur) et de Composer (l’autoload des composer.json qu’inclut un greffon de fusion, porté par le build).
+
+## v2.114.0 — 2026-12-01
+
+- **CLI `paas-apps` 2.114.0**, vérifiée contre l’API client **2.114.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.114.0 : deux clés nouvelles, `build.php.composer_php_from_recipe` (la liste Composer que la plateforme produit, résolue
+  contre le PHP de la recette) et `build.python.dependency_overrides` (une version Python forcée au-delà d’une plage
+  de l’app) ; les corrections de npm (une majeure forcée), de Composer (greffon de fusion, `vendor-dir` en `./`) et
+  de Go (complétion du go.sum).
+
+## v2.113.1 — 2026-11-30
+
+- **CLI `paas-apps` 2.113.1**, vérifiée contre l’API client **2.113.1** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.113.1 : une racine Node d’exécution absente de l’arbre est refusée et nommée ; le frontal Go d’un catalogue
+  ancien se contrôle sur l’image de ce catalogue ; une liste produite pour une autre app est refusée par son origine.
+
+## v2.113.0 — 2026-11-30
+
+- **CLI `paas-apps` 2.113.0**, vérifiée contre l’API client **2.113.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.113.0 : un dossier d’un paquet npm publié se place dans l’arbre (source.packages) ; sur Ruby 4.0, le frontal
+  pnpm du verrou de l’arbre (build.toolchains) ; Composer 2.11.3.
+
 ## v2.112.5 — 2026-11-30
 
 - **CLI `paas-apps` 2.112.5**, vérifiée contre l’API client **2.112.5** : le contrat public garde ses 446

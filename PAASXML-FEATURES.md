@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-11-30 : plateforme v2.112.5, CLI 2.112.5, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-04 : plateforme v2.118.2, CLI 2.118.2, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1359,6 +1359,130 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Fonction | Ce qui change |
 |---|---|
 | Liste pnpm produite fidèle au verrou, corrigé (v2.112.5) | Une liste de dépendances produite pour des montées ou des versions forcées garde, pour chaque paquet qu'elles ne touchent pas, l'entrée du verrou de l'arbre (`hasBin`, plages des pairs) : le binaire d'une dépendance n'y manque plus à un script d'installation déclaré. Une liste qui changerait une telle entrée est refusée à sa livraison, imputée à la plateforme. |
+
+## 5 quinnonagies. v2.113.0 (en production depuis le 2026-11-30)
+
+| Fonction | Ce qui change |
+|---|---|
+| Paquet npm placé dans l'arbre (v2.113.0) | `source.packages` place le dossier d'un paquet npm publié à sa version exacte (3 au plus) au lieu de le recopier dans l'arbre : la plateforme produit sa liste (l'archive du registre vérifiée par l'empreinte SHA-512 qu'il publie, ses fichiers, ses manifestes) puis, pour un projet pnpm placé sans verrou, son verrou, résolu par le pnpm que le build lance ; la préparation le place sans rien en exécuter. |
+| Frontal pnpm sur Ruby 4.0 (v2.113.0) | `build.toolchains` nomme l'interface Node que l'arbre installe depuis son `pnpm-lock.yaml`, sans fermeture publiée ; `build.node.root` et `build.node.projects` pour des projets sous la racine ; le magasin vérifié à la préparation est posé en `/cache/pnpm` et installé sans réseau. |
+| Composer 2.11.3 (v2.113.0) | Publiée à côté de 2.10.3 ; la version déclarée (`build.php.composer_version`) est celle que lancent le plan, l'acquisition et le build. |
+| pnpm 12 sur toutes les lignes (v2.113.0) | Les catalogues `2026.11.30.node26.4`, `node-pnpm-22.2`, `go.19` et `go126.6` publient pnpm 12.12.0 à 12.24.0 ; un frontal qui en épingle un est servi par lui. |
+| Gems jusqu'à 256 Mio (v2.113.0) | Une gem fait 256 Mio au plus, 1 Gio en tout (64 Mio par gem jusqu'ici). |
+| Pair résolu par pnpm à la révision, corrigé (v2.113.0) | La révision d'une liste pour des montées ou des versions forcées admet un pair que pnpm résout sur un paquet que l'arbre tient (la clé de sa variante le nomme), même quand l'entrée gardée du verrou de l'arbre n'en déclare aucun. |
+| Plans compressés plus grands, corrigé (v2.113.0) | Un plan compressé passe jusqu'à 131 054 octets de transport, au lieu de 64 Kio (`ENV_PLAN_TRANSPORT_LIMIT`). |
+| Script d'installation sur une liste produite, corrigé (v2.113.0) | Son échec est nommé avec la liste (`ENV_INSTALL_SCRIPT_FAILED_ON_PRODUCED_LIST`, imputé à la plateforme) ; au plan, une liste pnpm d'avant la 2.112.5 qui a changé l'entrée d'un paquet non touché est nommée avec son remède. |
+| Option citée dans un diagnostic, corrigé (v2.113.0) | Une option qu'un outil refuse est citée telle quelle dans l'extrait du journal ; les jetons restent masqués. |
+| `@pnpm/exe` dans un verrou pnpm 12, corrigé (v2.113.0) | Le document d'environnement qui le nomme à côté de pnpm (même version) se lit comme l'environnement, au plan, à la préparation et à la production. |
+
+## 5 sexnonagies. v2.113.1 (en production depuis le 2026-11-30)
+
+| Fonction | Ce qui change |
+|---|---|
+| Entrée des apps, corrigé (v2.113.1) | Le plan de contrôle épingle l'image de paas-entry construite depuis l'entrée de la v2.113.0 : une option de ligne de commande qu'un outil refuse est citée telle quelle dans l'extrait du journal d'une commande de cycle de vie. |
+| Racine Node d'exécution absente, corrigé (v2.113.1) | Une racine de `build.ruby.runtime_node.packages` absente de l'arbre construit est refusée par `ENV_TECHNICAL_NODE_RUNTIME_ROOT_MISSING`, la racine et la clé citées, imputé au client. |
+| Frontal Go d'un catalogue ancien, corrigé (v2.113.1) | Le pnpm, le Bun et le Yarn berry d'un frontal se contrôlent sur l'image de préparation telle que la décrit la politique du catalogue nommé : un pnpm 12 que l'image ne porte pas est refusé au plan, avec le catalogue qui le porte, au lieu d'échouer à la préparation. |
+| Liste produite pour une autre app, corrigé (v2.113.1) | Une liste de `paas/dependencies/` produite pour une autre app est refusée par son origine (`ENV_DEPENDENCY_LIST_ORIGIN_UNKNOWN`, avec ses deux remèdes) dès la lecture de sa provenance ; le plan hors ligne dit que l'origine se vérifie à l'envoi. |
+
+## 5 septnonagies. v2.114.0 (en production depuis le 2026-12-01)
+
+| Fonction | Ce qui change |
+|---|---|
+| PHP du composer.json, ajouté (v2.114.0) | `build.php.composer_php_from_recipe` résout la liste que la plateforme produit contre le PHP de la recette, et non contre celui que fixe `config.platform.php` du composer.json ; le verrou produit ne porte pas ce PHP, et Composer l'installe sur le PHP de la recette. Refusée là où elle est sans effet (`ENV_COMPOSER_PLATFORM_PHP_UNUSED`). |
+| Version Python forcée, ajouté (v2.114.0) | `build.python.dependency_overrides` force une version au-delà d'une plage que l'app déclare elle-même (requirements, pyproject.toml, setup.cfg), dans la liste que la plateforme produit ; une plage d'un autre paquet tient, et pip la nomme (`ENV_PYTHON_DEPENDENCY_OVERRIDE_CONFLICT`). |
+| Majeure forcée en npm, corrigé (v2.114.0) | Une version forcée d'une majeure reçoit les dépendances nouvelles qu'elle demande ; celle qu'un autre paquet tenait sous elle est montée là où il la résout. |
+| Greffon de fusion Composer, corrigé (v2.114.0) | Les composer.json qu'inclut un greffon de fusion (wikimedia/composer-merge-plugin) sont lus après les entrées, et une révision du verrou reçoit leurs exigences fusionnées ; un `config.vendor-dir` écrit avec `./` en tête est admis. |
+| Complétion du go.sum, corrigé (v2.114.0) | Ce que la complétion du go.sum monte par la sélection minimale, après les montées déclarées, est accepté et inscrit au reçu ; une baisse est refusée, chaque module nommé avec ses deux versions. |
+
+## 5 octononagies. v2.114.1 (en production depuis le 2026-12-01)
+
+| Fonction | Ce qui change |
+|---|---|
+| Scripts d'installation sur une liste produite, corrigé (v2.114.1) | Le lanceur des scripts d'installation déclarés reçoit la liste que la plateforme a produite après un séparateur : node ne la prend plus pour une de ses options, et le build ne s'arrête plus sur « node: bad option: --list=… » (code 9). |
+| Autoload d'un greffon de fusion Composer, corrigé (v2.114.1) | La copie du composer.json sous laquelle le build installe le verrou porte l'autoload des composer.json qu'inclut un greffon de fusion (wikimedia/composer-merge-plugin), chaque chemin relatif à son fichier, comme le greffon le fusionne : les classes qu'ils déclarent sont trouvées sans que le build lance de greffon. |
+
+## 5 novemnonagies. v2.115.0 (en production depuis le 2026-12-01)
+
+| Fonction | Ce qui change |
+|---|---|
+| Module Go remplacé, ajouté (v2.115.0) | `build.go.module_replacements` remplace un module que le go.mod requiert par un autre chemin, à une release ou une pseudo-version (`module=remplaçant@version`, 16 au plus), avant les montées et l'acquisition : la branche maintenue d'un module abandonné, qui garde son API. Le reçu nomme chaque remplacement ; un module non requis, déjà remplacé ou monté est refusé (`ENV_GO_MODULE_REPLACEMENT_NOT_REQUIRED`, `ENV_GO_MODULE_REPLACEMENT_INVALID`). |
+| Paquets système sur Node 24.22.3, ajouté (v2.115.0) | Une app Node 24.22.3 reçoit ceux de `runtime.packages` sur l'image jumelle que publie le catalogue des paquets ; la publication d'un catalogue de recettes refuse qu'une recette dont la ligne servait ces paquets passe sur une image sans gestionnaire de paquets ni jumelle publiée. |
+| Mot de passe annoncé par une commande, corrigé (v2.115.0) | Un mot de passe qu'une commande annonce sous la forme « password is: … » (ou « was: ») est masqué dans les lignes de sortie que le journal de l'app cite, comme « password: … ». |
+| Verrou Yarn berry en compression mixed, corrigé (v2.115.0) | La révision d'un verrou écrit en compression « mixed » (une clé de cache sans niveau) garde ce niveau ; la liste que la plateforme produit n'est plus refusée par son propre contrôle (`ENV_YARN_BERRY_LOCK_CHECKSUM`). |
+| Paquet Composer servi par sa source Git, corrigé (v2.115.0) | La liste produite admet un paquet servi depuis sa seule source Git, à un commit d'une forge que l'acquisition lit (GitHub, Codeberg, GitLab), comme le build l'acquiert. |
+| Révision Composer à plusieurs niveaux, corrigé (v2.115.0) | Le contrôle d'une révision admet ce qu'une release montée requiert à travers les paquets qu'elle ajoute, et le retrait de ce que la release quittée requérait à travers ceux qu'elle retire ; la liste que la plateforme produit n'est plus refusée (« … apparaît sans qu'un paquet monté le demande »). |
+| Paquets qui retiennent une montée Composer, corrigé (v2.115.0) | Le refus d'une révision nomme les paquets du verrou qui retiennent chaque montée (« retenus par le verrou : … »), d'après `composer why-not`, pour déclarer aussi leur montée. |
+| Paquet que pip préparait, corrigé (v2.115.0) | Le refus d'une résolution pip nomme le paquet que pip préparait (« pip préparait : … »). |
+
+## 5 centies. v2.116.0 (en production depuis le 2026-12-01)
+
+| Fonction | Ce qui change |
+|---|---|
+| Versions forcées des paquets Python de l'image, ajouté (v2.116.0) | `runtime.python_package_overrides` force la version d'un paquet de `runtime.python_packages` (`nom@version`, 8 au plus) au-delà de la plage qu'un autre paquet de la liste lui donne. La liste s'installe alors telle que déclarée, sans résolution, puis `pip check` ne doit nommer que ces versions ; tout autre conflit, ou une dépendance absente, arrête l'étape de finition (`ENV_RUNTIME_PYTHON_OVERRIDE_CONFLICT`). |
+| Paquet Composer sans archive déplacé vers Codeberg ou GitLab, ajouté (v2.116.0) | `build.php.composer_moved` admet, pour un paquet sans archive, un dépôt de codeberg.org ou d'un hôte GitLab que l'acquisition lit, au commit du verrou ; le verrou dérivé du vendor livré, la liste produite et le build prennent ce dépôt. |
+| Yarn 4.12.0, ajouté (v2.116.0) | Le catalogue des recettes Node sert la release 4.12.0 de Yarn berry (Node 24.22.3). |
+| Module Go pour deux chemins, corrigé (v2.116.0) | Une version de module que Go utiliserait pour deux chemins de module (« used for two different module paths ») est refusée sous son propre code, `ENV_GO_MODULE_TWO_PATHS`, côté client, avec la marche à suivre ; jusqu'ici `ENV_GO_MODULE_UPDATE_FAILED`, présumé côté plateforme. |
+| Paquet Go qu'aucun binaire n'atteint, corrigé (v2.116.0) | La préparation laisse hors du vendor un paquet introuvable qu'aucun binaire déclaré n'atteint (un paquet du module que seuls ses tests importent), et son reçu le nomme ; jusqu'ici elle le refusait (`ENV_GO_PACKAGE_UNRESOLVED`). |
+| Contrôle HTTP interrompu par un signal, corrigé (v2.116.0) | Un signal d'arrêt reçu pendant les essais d'un contrôle HTTP nomme le contrôle, son dernier refus et l'attendu, puis le signal ; jusqu'ici le refus ne nommait que le signal. |
+| Fichier de l'arbre absent au démarrage, corrigé (v2.116.0) | Un processus servi qui s'arrête sur un fichier de l'arbre que Node n'ouvre pas est classé côté client, le chemin nommé, avec la marche à suivre (`build.node.outputs` et `build.node.required_runtime_files`) ; jusqu'ici la cause était présumée côté plateforme. |
+
+## 5 uncenties. v2.116.1 (en production depuis le 2026-12-02)
+
+| Fonction | Ce qui change |
+|---|---|
+| Révision OpenSSL des recettes PHP, corrigé (v2.116.1) | Le catalogue des recettes PHP sert la révision OpenSSL 3.5.10-r0 des dix-sept recettes (2026.12.01.php.36), qui corrige CVE-2026-124709 : les images des recettes précédentes ne passaient plus le scan. |
+| Fichiers générés d'un vendor livré, corrigé (v2.116.1) | Un vendor livré que la plateforme reconstruit depuis le verrou (`build.php.composer_rebuild_committed_vendor`) retrouve les fichiers qu'un paquet inchangé (même version, même commit) porte en plus de son archive, comme une classe générée à la publication ; l'autoloader optimisé les connaît et le reçu les nomme (`kept`). Un paquet monté prend son archive seule. |
+| En-têtes du formulaire d'une étape HTTP, corrigé (v2.116.1) | Le GET qui lit le formulaire d'une étape POST porte les en-têtes déclarés de l'étape, sauf `Content-Type` ; dans paas-entry, un en-tête déclaré remplace celui de même nom que l'entrée pose. |
+
+## 5 duocenties. v2.116.2 (en production depuis le 2026-12-02)
+
+| Fonction | Ce qui change |
+|---|---|
+| Autoloader d'un vendor reconstruit, corrigé (v2.116.2) | Un vendor livré que la plateforme reconstruit depuis le verrou (`build.php.composer_rebuild_committed_vendor`) retrouve l'autoloader de tous les paquets de production du verrou. Depuis la v2.116.1, il ne gardait que ceux que requiert le composer.json racine : une racine qui inclut le composer.json de son cœur par un greffon de fusion s'arrêtait à l'installation sur une classe introuvable. |
+
+## 5 trescenties. v2.117.0 (en production depuis le 2026-12-02)
+
+| Fonction | Ce qui change |
+|---|---|
+| Extensions PHP dont Composer ignore l'exigence (v2.117.0) | `build.php.composer_ignore_extensions` nomme les extensions PHP (8 au plus) dont Composer ignore l'exigence, quand une distribution déclare une extension que la recette ne sert pas. La liste produite et le build les ignorent ; une déclaration sans effet, ou une extension que la recette charge déjà, est refusée. |
+| Vendor livré mis à jour en place depuis le verrou révisé (v2.117.0) | `build.php.composer_update_committed_vendor` prend aussi le verrou que la plateforme révise pour des montées ou des versions forcées, y compris pour un vendor livré sans composer.json ni verrou (`build.php.composer_lock_from_vendor`). Seuls les paquets que la révision change sont acquis ; les autres restent ceux du vendor livré. |
+| Paquet remplacé par un paquet publié sous un autre nom (v2.117.0) | En Yarn berry, `build.node.dependency_overrides` admet `nom=cible@X.Y.Z` : chaque instance de `nom` devient la version `X.Y.Z` de `cible`, installée sous le nom `nom`, pour un paquet renommé dont l'ancien nom ne reçoit plus les correctifs. npm, pnpm et Yarn classique refusent cette forme, nommée. |
+| Révision d'un verrou dérivé d'un vendor, corrigée (v2.117.0) | La révision ne prend plus pour changé un paquet dont seul l'ordre des clés diffère. Un paquet que la plateforme n'acquiert pas était refusé alors que la montée déclarée ne le touchait pas. |
+| Relais MySQL local, corrigé (v2.117.0) | La première connexion d'une app après le démarrage du serveur, son mot de passe pas encore en cache, passe : mysqlnd recevait 2054 ou attendait sans fin. Un compte que le serveur ne connaît pas reçoit 1045, et non plus 2006 quand le serveur lui donne sha256_password. |
+| Installation de production Yarn berry sans les greffons du projet (v2.117.0) | L'image servie s'installe avec la configuration du projet, ses greffons en moins (Yarn 3 garde workspace-tools). Un greffon qui réinstallait le projet après elle y ajoutait les dépendances de développement. |
+
+## 5 quatercenties. v2.117.1 (en production depuis le 2026-12-02)
+
+| Fonction | Ce qui change |
+|---|---|
+| Relais MySQL des apps PHP, corrigé (v2.117.1) | Un compte que le serveur ne connaît pas reçoit 1045, et non plus 2006 (« MySQL server has gone away »), quand le serveur lui donne sha256_password ; un compte de sha256_password se connecte par le relais local (`services.<nom>.local_endpoint`). Le relais répond lui-même à la demande de clé RSA du client et ne transmet le mot de passe au serveur que dans TLS. |
+
+## 5 quincenties. v2.118.0 (en production depuis le 2026-12-03)
+
+| Fonction | Ce qui change |
+|---|---|
+| Ressource servie à l'adresse que le build demande (v2.118.0) | `assets[].served_url` : une ressource acquise sur un commit (adresse épinglée) est servie au build à l'adresse que l'outil demande, quand celle-ci diffère de l'adresse d'acquisition. Une adresse servie deux fois, ou une adresse d'acquisition sur une branche, est refusée. |
+| Montée npm du projet servi à côté d'autres projets (v2.118.0) | `build.node.dependency_updates` et `build.node.dependency_overrides` révisent le verrou du projet servi à côté des projets que le build installe (`build.node.projects`) ; chaque projet garde son propre verrou. Les archives intégrées ou distantes restent refusées. |
+| Montée npm dans la plage des overrides de l'app (v2.118.0) | Une montée d'un paquet que les overrides du package.json fixent pour toutes ses instances se lit dans la plage de l'override, comme npm l'installe, au plan comme à la livraison de la liste. Hors de cette plage, elle est refusée, nommée. |
+| Chaîne d'outils Python 3.12 à OpenSSL 4.0.4 (v2.118.0) | Les étiquettes de roues de python-toolchain 3.12.16-wolfi-v5 sont mesurées : le catalogue `2026.12.02.python.7` la nomme, et les roues construites depuis leur source intègrent les bibliothèques d'OpenSSL 4.0.4. |
+| Refus d'une bibliothèque d'exécution Node, corrigé (v2.118.0) | Le refus de `build.node.runtime_libraries` sur une recette qui ne la sert pas nomme les recettes qui la servent par leur forme (`node-24.X.Y-pnpm-workspace-v3`, `node-24.X.Y-yarn-classic-v2`) et leur ligne. Il citait des recettes 24.20.0 que les lignes ne publient plus. |
+
+## 5 sexcenties. v2.118.1 (en production depuis le 2026-12-04)
+
+| Fonction | Ce qui change |
+|---|---|
+| `build.node.runtime_exclude_paths` en pnpm (v2.118.1) | La recette pnpm laisse hors de l'image servie les dossiers réservés au build, comme npm et Yarn ; elle refusait la clé. Chaque dossier doit exister dans l'arbre construit ; les fichiers exigés et le module lancé sont lus dans l'arbre servi sans eux. Une image statique refuse la clé. |
+| pnpm 11.6.0 publié (v2.118.1) | La ligne `node-pnpm-24` (révision `2026.12.03.node.14`, chaîne d'outils v13) publie pnpm 11.6.0. Un arbre qui épingle cette version est servi par elle, et non par la dernière version de sa majeure, dont la révision du verrou reliait des versions déjà tenues à des paquets qui ne les demandaient pas. |
+| Provenance des listes hors du contexte de build (v2.118.1) | `app/paas/dependencies.json`, la provenance des listes que la plateforme produit, reste hors du contexte de build de chaque préparation (arbres git, PHP, compositions) : aucun build ne la lit, et un outil du build qui parcourt l'arbre ne la rencontre plus. |
+| Tags pnpm gardés pendant une révision (v2.118.1) | La révision d'un verrou pnpm garde à sa version verrouillée chaque dépendance directe déclarée par un tag (`next`, `latest`), puis le verrou reprend le tag de l'arbre : une montée sous pnpm 10 ou 11 ne déplace plus une préversion ni ce qu'elle apporte. |
+| Remède d'un refus de révision pnpm (v2.118.1) | Le remède ne propose plus une version que le plan refuserait de déclarer (le verrou de l'arbre la tient déjà) : elle est nommée à part, avec la raison du plan. |
+| Refus du détecteur de secrets nommé (v2.118.1) | Un refus du scan par le détecteur de secrets nomme chaque constat dans le message (règle, fichier, ligne, gravité ; jamais la valeur), au lieu de « 0 CRITICAL et 0 HIGH ». |
+
+## 5 septemcenties. v2.118.2 (en production depuis le 2026-12-04)
+
+| Fonction | Ce qui change |
+|---|---|
+| Tests des apps, corrigé (v2.118.2) | La provenance des listes que la plateforme produit (`paas/dependencies.json`) sort de l'arbre des tests avant leur préparation, comme elle reste hors du contexte du build : une app dont la préparation des tests vérifie tout son arbre (un formateur) ne la rencontre plus. |
 
 ## 6. Prévu
 
