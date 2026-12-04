@@ -3,6 +3,18 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.118.4 — 2026-12-04
+
+- **CLI `paas-apps` 2.118.4**, vérifiée contre l’API client **2.118.4** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.118.4 : deux corrections : la liste npm que la plateforme produit pour des mises à jour déclarées garde, d'une dépendance qu'elle monte sous le paquet qui la demande, ce que le verrou de l'arbre en écrivait (son `funding`) ; le refus d'un champ qu'une révision du verrou ne peut pas changer nomme ses deux valeurs.
+
+## v2.118.3 — 2026-12-04
+
+- **CLI `paas-apps` 2.118.3**, vérifiée contre l’API client **2.118.3** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.118.3 : trois corrections : une app npm ou Yarn sans service exécute son cycle de vie et crée ses comptes par le moteur ; le projet servi d'un build npm peut se trouver dans un dossier de l'arbre, à côté des autres projets (`build.node.root`) ; un `packageManager` « npm » sans version se lit comme absent.
+
 ## v2.118.2 — 2026-12-04
 
 - **CLI `paas-apps` 2.118.2**, vérifiée contre l’API client **2.118.2** : le contrat public garde ses 446

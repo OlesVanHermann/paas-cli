@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-04 : plateforme v2.118.2, CLI 2.118.2, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-04 : plateforme v2.118.4, CLI 2.118.4, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1483,6 +1483,21 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Fonction | Ce qui change |
 |---|---|
 | Tests des apps, corrigé (v2.118.2) | La provenance des listes que la plateforme produit (`paas/dependencies.json`) sort de l'arbre des tests avant leur préparation, comme elle reste hors du contexte du build : une app dont la préparation des tests vérifie tout son arbre (un formateur) ne la rencontre plus. |
+
+## 5 octocenties. v2.118.3 (en production depuis le 2026-12-04)
+
+| Fonction | Ce qui change |
+|---|---|
+| Cycle de vie npm et Yarn sans service, corrigé (v2.118.3) | Une app npm ou Yarn sans service exécute son cycle de vie et crée ses comptes par le moteur de paas-entry, dès que son cycle de vie déclare une autre clé que `init` (`lifecycle.state_directory`, `lifecycle.http_checks`, `accounts`…) : ces clés étaient refusées comme des clés que la recette n'exécute pas. Un cycle de vie réduit à `init` garde l'entrée technique. |
+| `build.node.root` en npm, corrigé (v2.118.3) | Le projet servi d'un build de source npm peut se trouver dans un dossier de l'arbre, à côté des autres projets que le build installe (`build.node.projects`) : son manifeste et son verrou y sont lus, il y est installé et construit, sa production y est installée ; les processus démarrent à la racine de l'arbre. Un arbre sans package.json à sa racine était refusé. |
+| `packageManager` npm sans version, corrigé (v2.118.3) | Un `packageManager` qui nomme npm sans version (« npm ») n'épingle aucune version : il se lit comme absent, à côté du verrou de l'arbre. Il était refusé (ENV_NPM_TOOLCHAIN_REQUIRED). |
+
+## 5 novemcenties. v2.118.4 (en production depuis le 2026-12-04)
+
+| Fonction | Ce qui change |
+|---|---|
+| Mises à jour npm déclarées, corrigé (v2.118.4) | La liste que la plateforme produit pour `build.node.dependency_updates` garde, d'une dépendance qu'elle monte sous le paquet qui la demande, ce que le verrou de l'arbre en écrivait (son `funding`, un avis de dépréciation). Elle était refusée à sa livraison (ENV_NPM_DEPENDENCY_UPDATE_REVISION, « funding changé »). |
+| Refus d'une révision du verrou npm, corrigé (v2.118.4) | Le refus d'un champ qu'une révision du verrou ne peut pas changer (ENV_NPM_DEPENDENCY_UPDATE_REVISION) nomme sa valeur dans le verrou de l'arbre et dans la liste produite. Il ne nommait que le champ. |
 
 ## 6. Prévu
 
