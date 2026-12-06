@@ -1,6 +1,6 @@
 # Guide : écrire, vérifier et pousser un paas.xml
 
-État au 2026-12-04, plateforme v2.118.4, CLI 2.118.4. Chaque commande et chaque code d'erreur cités ici ont été
+État au 2026-12-06, plateforme v2.119.3, CLI 2.119.3. Chaque commande et chaque code d'erreur cités ici ont été
 mesurés, à la version qu'ils nomment.
 
 ## 1. Partir d'un exemple ou d'un squelette

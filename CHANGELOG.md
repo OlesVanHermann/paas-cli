@@ -3,6 +3,31 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.119.3 — 2026-12-06
+
+- **CLI `paas-apps` 2.119.3**, vérifiée contre l’API client **2.119.3** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.119.3 : cinq changements : une app Python qui utilise Prisma construit son image sans réseau (`build.python.prisma`, la CLI Prisma et ses moteurs servis ; `build.python.build_packages`, des paquets système à l'étape de build) ; le frontend npm d'une recette PHP lit `build.node.dependency_updates` et `build.node.dependency_overrides` ; chaque liste Composer à produire est annoncée au chemin de son projet ; un vendor livré avec ses paquets de développement se reconstruit depuis son verrou ; la révision d'un verrou sans développement n'ajoute plus les paquets de développement des fichiers inclus.
+- **Problème connu depuis le 5 décembre 2026** : sur une recette Python Wolfi, les paquets système de `runtime.packages` sont refusés à la finition (`masked in: --no-network`). L'image servie d'une app qui en déclare n'est donc pas produite, y compris une app Prisma, qui exige nodejs et openssl. Une correction est en cours pour la 2.119.4.
+
+## v2.119.2 — 2026-12-05
+
+- **CLI `paas-apps` 2.119.2**, vérifiée contre l’API client **2.119.2** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.119.2 : trois corrections : un arbre qui porte plusieurs projets Composer, chacun avec son `composer.lock`, les installe tous (`build.php.composer_projects`) ; en Yarn, une montée déclarée passe quand seuls des paquets que l'image laisse dehors demandent un motif que sa plage refuse ; trois refus Composer disent ce que la configuration doit écrire.
+
+## v2.119.1 — 2026-12-05
+
+- **CLI `paas-apps` 2.119.1**, vérifiée contre l’API client **2.119.1** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.119.1 : une correction : le plan d'un arbre PHP livré avec ses bibliothèques, sans installation Composer au build, dont un `installed.json` liste des paquets sans leur dossier, est de nouveau admis ; la 2.119.0 le refusait.
+
+## v2.119.0 — 2026-12-05
+
+- **CLI `paas-apps` 2.119.0**, vérifiée contre l’API client **2.119.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.119.0 : deux ajouts et quatre corrections : `build.node.runtime_exclude_paths` laisse hors de l'image servie, en npm, Yarn et pnpm et par une seule règle, un fichier ou le dossier d'un paquet sous `node_modules` ; `build.python.runtime_exclude_paths` fait de même pour la recette Python déclarée ; un chemin exclu qui passe par un lien arrête le build et nomme le chemin réel ; au scan et au SBOM d'une image PHP, un paquet d'un `installed.json` dont l'image ne tient pas le dossier ne compte plus ; paquets système (ffmpeg 9.1), images .NET, Node et Ruby 4.0 sur OpenSSL 4.0.4.
+
 ## v2.118.4 — 2026-12-04
 
 - **CLI `paas-apps` 2.118.4**, vérifiée contre l’API client **2.118.4** : le contrat public garde ses 446

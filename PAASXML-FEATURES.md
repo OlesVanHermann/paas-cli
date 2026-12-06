@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-04 : plateforme v2.118.4, CLI 2.118.4, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-06 : plateforme v2.119.3, CLI 2.119.3, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1498,6 +1498,41 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 |---|---|
 | Mises à jour npm déclarées, corrigé (v2.118.4) | La liste que la plateforme produit pour `build.node.dependency_updates` garde, d'une dépendance qu'elle monte sous le paquet qui la demande, ce que le verrou de l'arbre en écrivait (son `funding`, un avis de dépréciation). Elle était refusée à sa livraison (ENV_NPM_DEPENDENCY_UPDATE_REVISION, « funding changé »). |
 | Refus d'une révision du verrou npm, corrigé (v2.118.4) | Le refus d'un champ qu'une révision du verrou ne peut pas changer (ENV_NPM_DEPENDENCY_UPDATE_REVISION) nomme sa valeur dans le verrou de l'arbre et dans la liste produite. Il ne nommait que le champ. |
+
+## 5 decemcenties. v2.119.0 (en production depuis le 2026-12-05)
+
+| Fonction | Ce qui change |
+|---|---|
+| `build.node.runtime_exclude_paths` sous `node_modules` (v2.119.0) | En npm, Yarn et pnpm, la clé laisse hors de l'image servie un fichier ou le dossier d'un paquet sous `node_modules`, magasin de pnpm compris (`node_modules/.pnpm/@portee+nom@1.0.0/…`) : un outil de build (esbuild, tsc) ne reste plus dans l'image, ni dans son scan ni dans son SBOM. Une seule règle pour les trois : 32 chemins au plus, faits de lettres, de chiffres et de `. _ - @ +` ; jamais tout l'arbre `node_modules`, ni un fichier par lequel le scan compte des paquets (le `package.json` d'un paquet, `.dist-info`, `.egg-info`, `Cargo.lock`, `composer/installed.json`). Yarn et pnpm refusaient tout chemin sous `node_modules`. |
+| `build.python.runtime_exclude_paths` (v2.119.0) | La recette Python déclarée laisse hors de l'image servie les chemins de l'app construite qui ne servent qu'au build ou aux tests (les sources Rust d'un module natif déjà compilé, le paquet de test d'une dépendance de l'environnement), une fois toutes les commandes du build passées ; le build propre d'un processus la porte aussi. Sous `.venv`, seulement dans `site-packages` ; jamais un fichier par lequel le scan compte des paquets, ni le code que lance une commande de l'image servie. La recette Python composée (Python et Node) la refuse. |
+| Chemin exclu qui passe par un lien, corrigé (v2.119.0) | Un chemin de `build.node.runtime_exclude_paths` qui passe par un lien (le lien `node_modules/<nom>` que pnpm pose vers son magasin) arrête le build et nomme le chemin réel à déclarer (ENV_NODE_LAYOUT_EXCLUDED_LINK) : il était trouvé présent et ne retirait rien. Un chemin qui est lui-même un lien laisse le lien hors de l'image et garde sa cible ; le build le dit. pnpm refuse désormais, comme npm et Yarn, un chemin qui couvre un fichier requis, le module du processus web ou le script de `lifecycle.init` ; npm lit 32 chemins au plus (64 avant). |
+| Scan et SBOM d'une image PHP, corrigé (v2.119.0) | Un paquet qu'un `installed.json` de Composer livré dans l'arbre liste sans que l'image tienne son dossier (un paquet de développement, ou retiré d'une bibliothèque embarquée) ne compte plus au scan ni au SBOM. Il comptait, failles comprises, alors que son code était absent de l'image. |
+| Paquets système, .NET et Node sur OpenSSL 4.0.4, corrigé (v2.119.0) | La liste `runtime-packages` `2026.12.05.packages.13` donne ffmpeg en 9.1, la 9.0 portant une faille CRITICAL sans correction publiée. Le catalogue .NET `2026.12.05.dotnet.3` et les images d'exécution Node 14.21.3, 16.20.2, 22.23.4 et 24.20.0 (v2) que cette liste nomme sont sur OpenSSL 4.0.4 : leur 4.0.3 était refusé au scan (HIGH) depuis la base du 04/12. Une fiche qui nomme `2026.11.27.dotnet.2` garde l'ancienne image : nommer `2026.12.05.dotnet.3`. |
+| Ligne Ruby 4.0 sur OpenSSL 4.0.4, corrigé (v2.119.0) | Le catalogue `2026.12.05.ruby40.3` (même recette `ruby40-bundler-offline-v1`, Ruby 4.0.10) met ses images d'exécution, de compilation et de build sur OpenSSL 4.0.4 : leur 4.0.3 refusait au scan (HIGH) toute app de la ligne depuis la base du 04/12. Le compilateur ne porte plus pnpm (une faille CRITICAL, cross-spawn) : une étape `pnpm` sans `build.toolchains.node` y est refusée au plan (ENV_RUBY_PNPM_WITHOUT_FRONTEND). Une fiche qui nomme une révision antérieure la garde : nommer `2026.12.05.ruby40.3`. |
+
+## 5 undecemcenties. v2.119.1 (en production depuis le 2026-12-05)
+
+| Fonction | Ce qui change |
+|---|---|
+| Plan d'un arbre PHP livré avec ses bibliothèques, corrigé (v2.119.1) | La 2.119.0 refusait le plan (`build_policy.unresolved_plan`, `unknown_command`) d'un arbre PHP livré avec ses bibliothèques, sans installation Composer au build, quand un `installed.json` y liste des paquets sans leur dossier : la politique de build lisait comme du shell la dernière étape de l'image, celle qui vérifie que ces paquets sont absents. Le plan est admis ; le scan et le SBOM ne comptent toujours pas ces paquets (v2.119.0). |
+
+## 5 duodecemcenties. v2.119.2 (en production depuis le 2026-12-05)
+
+| Fonction | Ce qui change |
+|---|---|
+| Plusieurs projets Composer dans un arbre (v2.119.2) | `build.php.composer_projects` déclare de 1 à 8 autres projets Composer de l'arbre, chacun avec son `composer.lock` : chacun est installé depuis son verrou dans son propre étage, avec ses montées et ses versions forcées, et sa liste est produite après celle du projet déclaré (`build.php.composer_project`). Jusqu'à la 2.119.1, seul le projet déclaré était installé : le vendor des autres restait livré tel quel, avec ses défauts. L'exigence PHP d'un projet et des manifestes que son greffon de fusion inclut est fusionnée comme le greffon la fusionne. |
+| Yarn : une montée que refusait un motif des seuls outils exclus, corrigé (v2.119.2) | En Yarn classique et berry, une montée déclarée (`build.node.dependency_updates`) passe quand un motif de sa ligne que sa plage refuse n'est demandé que par des paquets que l'image laisse dehors (`build.node.runtime_exclude_paths`) : ce motif reste dans sa plage, et la liste à produire le nomme. Jusqu'à la 2.119.1, ce motif refusait la montée. |
+| Trois refus Composer qui disent quoi écrire, corrigé (v2.119.2) | Sans `build.php.composer_version`, le refus nomme les versions publiées et la dernière (`ENV_COMPOSER_VERSION_REQUIRED`), au lieu de « non publiée » ; avec `source.root`, un projet déclaré sans `composer.json` dit que son chemin se lit depuis ce dossier ; un vendor livré en conflit est nommé, avec le projet dont il est le `vendor-dir`. |
+
+## 5 tredecemcenties. v2.119.3 (en production depuis le 2026-12-06)
+
+| Fonction | Ce qui change |
+|---|---|
+| Prisma pour une app Python (v2.119.3) | `build.python.prisma` : Prisma Client Python, à la version de la liste, utilise la CLI Prisma et ses moteurs que la plateforme sert pour cette version (packages.14 : prisma 0.11.0, CLI 5.4.2), copiés au build et dans l'image servie et nommés au client : rien n'est téléchargé. `build.python.build_packages` installe à l'étape de build des paquets système de la liste publiée (`nodejs`), sans réseau. La CLI demande `nodejs` à l'étape de build, `nodejs` et `openssl` dans `runtime.packages`. Jusqu'à la 2.119.2, le client téléchargeait Node et la CLI au premier appel, ce que le build hors réseau refuse. |
+| Montées et versions forcées du frontend npm d'une recette PHP (v2.119.3) | Le frontend npm d'une recette PHP (`build.frontend.mode` = `build-node-v1`) lit `build.node.dependency_updates` et `build.node.dependency_overrides` comme la recette npm : la liste produite remplace le verrou de l'arbre dans la copie de build, et les versions forcées sont écrites dans son `package.json`. Jusqu'à la 2.119.2, les deux clés y étaient refusées (`V2_PROJECTION_UNSUPPORTED_KEY`). La référence de `build.frontend.replace` dit qu'un fichier que la copie apporte avec les octets de l'arbre ne s'y déclare pas. |
+| Listes Composer de la racine et des autres projets, corrigé (v2.119.3) | Quand le projet déclaré est la racine, à côté d'autres projets (`build.php.composer_projects`), chaque liste à produire est annoncée au chemin de son projet (`paas/dependencies/<projet>/composer.lock`). Jusqu'à la 2.119.2, celle du projet suivant l'était au chemin de la racine, et la livraison de la liste de la racine était refusée (`ENV_DEPENDENCY_DELIVERY_INVALID`). |
+| Vendor livré avec ses paquets de développement, corrigé (v2.119.3) | Un vendor livré installé avec ses paquets de développement, déclaré à reconstruire (`composer_rebuild_committed_vendor`), se reconstruit depuis son verrou, sans eux, quand ses paquets de production sont ceux du verrou ; mis à jour en place, il reste refusé. Chaque refus du vendor livré nomme l'inventaire, le verrou et le projet. Jusqu'à la 2.119.2, ce vendor était refusé par son seul code (`ENV_COMPOSER_COMMITTED_VENDOR_DEVELOPMENT`). |
+| Révision d'un verrou Composer sans développement, corrigé (v2.119.3) | La révision d'un verrou produit sans paquets de développement ne fusionne plus les `require-dev` des fichiers que le greffon de fusion inclut, et n'ajoute plus leurs paquets. Quand plusieurs paquets apparaissent, son refus dit combien, combien de développement, et les trois premiers. Jusqu'à la 2.119.2, la révision les ajoutait, et son refus ne nommait que le premier. |
 
 ## 6. Prévu
 
