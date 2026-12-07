@@ -3,6 +3,12 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.119.4 — 2026-12-06
+
+- **CLI `paas-apps` 2.119.4**, vérifiée contre l’API client **2.119.4** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.119.4 : une correction : sur une recette Python Wolfi, les paquets système de `runtime.packages` s'installent de nouveau sans réseau dans l'image servie, y compris pour une app Prisma (`nodejs` et `openssl`) ; ils étaient refusés à la finition depuis le 5 décembre 2026.
+
 ## v2.119.3 — 2026-12-06
 
 - **CLI `paas-apps` 2.119.3**, vérifiée contre l’API client **2.119.3** : le contrat public garde ses 446

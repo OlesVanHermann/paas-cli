@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-06 : plateforme v2.119.3, CLI 2.119.3, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-06 : plateforme v2.119.4, CLI 2.119.4, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1533,6 +1533,12 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Listes Composer de la racine et des autres projets, corrigé (v2.119.3) | Quand le projet déclaré est la racine, à côté d'autres projets (`build.php.composer_projects`), chaque liste à produire est annoncée au chemin de son projet (`paas/dependencies/<projet>/composer.lock`). Jusqu'à la 2.119.2, celle du projet suivant l'était au chemin de la racine, et la livraison de la liste de la racine était refusée (`ENV_DEPENDENCY_DELIVERY_INVALID`). |
 | Vendor livré avec ses paquets de développement, corrigé (v2.119.3) | Un vendor livré installé avec ses paquets de développement, déclaré à reconstruire (`composer_rebuild_committed_vendor`), se reconstruit depuis son verrou, sans eux, quand ses paquets de production sont ceux du verrou ; mis à jour en place, il reste refusé. Chaque refus du vendor livré nomme l'inventaire, le verrou et le projet. Jusqu'à la 2.119.2, ce vendor était refusé par son seul code (`ENV_COMPOSER_COMMITTED_VENDOR_DEVELOPMENT`). |
 | Révision d'un verrou Composer sans développement, corrigé (v2.119.3) | La révision d'un verrou produit sans paquets de développement ne fusionne plus les `require-dev` des fichiers que le greffon de fusion inclut, et n'ajoute plus leurs paquets. Quand plusieurs paquets apparaissent, son refus dit combien, combien de développement, et les trois premiers. Jusqu'à la 2.119.2, la révision les ajoutait, et son refus ne nommait que le premier. |
+
+## 5 quattuordecemcenties. v2.119.4 (en production depuis le 2026-12-06)
+
+| Fonction | Ce qui change |
+|---|---|
+| Paquets système d'une recette Python Wolfi, corrigé (v2.119.4) | Les paquets système de `runtime.packages` s'installent de nouveau sans réseau dans l'image servie, et la base de paquets de l'image dit ce qu'elle contient. Le runtime réduit retirait la roue d'amorçage de pip de cette base, mais pas du world ni des dépendances. Depuis la liste des paquets du 05/12 (packages.13), chaque installation était refusée (`masked in: --no-network`), y compris pour une app Prisma (`build.python.prisma` exige `nodejs` et `openssl`) ; avant, elle réinstallait la roue retirée. |
 
 ## 6. Prévu
 
