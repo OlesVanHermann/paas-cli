@@ -3,6 +3,12 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.119.5 — 2026-12-07
+
+- **CLI `paas-apps` 2.119.5**, vérifiée contre l’API client **2.119.5** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.119.5 : une capacité : un dossier de l'arbre qui est un paquet npm publié, sans verrou qui le nomme (une bibliothèque du navigateur copiée dans un arbre PHP), se remplace par une autre version publiée du même paquet (`source.packages.<chemin>.replaces`), après la preuve que le dossier est cette version telle que le registre la publie.
+
 ## v2.119.4 — 2026-12-06
 
 - **CLI `paas-apps` 2.119.4**, vérifiée contre l’API client **2.119.4** : le contrat public garde ses 446

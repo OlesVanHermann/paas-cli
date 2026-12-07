@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-06 : plateforme v2.119.4, CLI 2.119.4, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-07 : plateforme v2.119.5, CLI 2.119.5, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1539,6 +1539,12 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Fonction | Ce qui change |
 |---|---|
 | Paquets système d'une recette Python Wolfi, corrigé (v2.119.4) | Les paquets système de `runtime.packages` s'installent de nouveau sans réseau dans l'image servie, et la base de paquets de l'image dit ce qu'elle contient. Le runtime réduit retirait la roue d'amorçage de pip de cette base, mais pas du world ni des dépendances. Depuis la liste des paquets du 05/12 (packages.13), chaque installation était refusée (`masked in: --no-network`), y compris pour une app Prisma (`build.python.prisma` exige `nodejs` et `openssl`) ; avant, elle réinstallait la roue retirée. |
+
+## 5 quindecemcenties. v2.119.5 (en production depuis le 2026-12-07)
+
+| Fonction | Ce qui change |
+|---|---|
+| Dossier d'un paquet npm livré dans l'arbre, remplacé (v2.119.5) | Un dossier de l'arbre qui est un paquet npm publié, sans verrou qui le nomme (une bibliothèque du navigateur copiée dans un arbre PHP), se remplace par une autre version publiée du même paquet : `source.packages.<chemin>.replaces` nomme la version que porte le dossier. Le plan et la préparation prouvent que le dossier est cette version telle que le registre la publie (par ses chemins, puis par ses objets ; `ENV_SOURCE_PACKAGE_NOT_PUBLISHED` sinon), le laissent hors du contexte de build et placent la version déclarée ; la préparation PHP place désormais les paquets déclarés. Jusqu'à la 2.119.4, aucune clé ne relevait un tel dossier, que le scan refusait. |
 
 ## 6. Prévu
 
