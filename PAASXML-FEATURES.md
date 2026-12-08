@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-07 : plateforme v2.119.5, CLI 2.119.5, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-08 : plateforme v2.120.1, CLI 2.120.1, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1545,6 +1545,27 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Fonction | Ce qui change |
 |---|---|
 | Dossier d'un paquet npm livré dans l'arbre, remplacé (v2.119.5) | Un dossier de l'arbre qui est un paquet npm publié, sans verrou qui le nomme (une bibliothèque du navigateur copiée dans un arbre PHP), se remplace par une autre version publiée du même paquet : `source.packages.<chemin>.replaces` nomme la version que porte le dossier. Le plan et la préparation prouvent que le dossier est cette version telle que le registre la publie (par ses chemins, puis par ses objets ; `ENV_SOURCE_PACKAGE_NOT_PUBLISHED` sinon), le laissent hors du contexte de build et placent la version déclarée ; la préparation PHP place désormais les paquets déclarés. Jusqu'à la 2.119.4, aucune clé ne relevait un tel dossier, que le scan refusait. |
+
+## 5 sedecemcenties. v2.120.0 (en production depuis le 2026-12-08)
+
+| Fonction | Ce qui change |
+|---|---|
+| Bun : chemins réservés au build hors de l'image servie (v2.120.0) | `build.bun.runtime_exclude_paths` laisse hors de l'image servie ce qui ne sert qu'au build (un CLI, ses dépendances), après l'installation sans les dépendances de développement, par la règle de `build.node.runtime_exclude_paths` : 32 chemins de l'arbre au plus, sous `node_modules` un fichier ou le dossier d'un paquet, jamais un fichier par lequel le scan compte des paquets ; ce que lance le processus web reste. |
+| Go : l'erreur de `go get` nommée (v2.120.0) | Le refus d'une montée déclarée (`ENV_GO_MODULE_UPDATE_FAILED`) donne l'erreur de `go get`, avec les lignes que Go indente sous elle, et non l'avis qu'il écrit après elle (module déprécié du graphe, version retirée, téléchargement) ; de même à l'acquisition (`ENV_GO_ACQUISITION_FAILED`). |
+| PHP, vendor livré sans composer.json : les paquets installés hors du vendor (v2.120.0) | Un paquet que l'inventaire a installé hors du vendor (les ressources npm et bower qu'un greffon place dans `view/asset/`) garde sa place par les greffons déclarés (`build.php.composer_plugins`), le composer.json dérivé portant `extra.installer-paths` ; sans greffon, la mise à jour en place est refusée au plan (`ENV_COMPOSER_INSTALLER_PLUGIN_REQUIRED`). |
+| Bun : l'image servie sur OpenSSL 4.0.4 (v2.120.0) | Le catalogue `2026.12.07.bun.4` sert `bun-runtime` 1.4.4-wolfi-v3, OpenSSL 4.0 à 4.0.4-r0 : 0 CRITICAL, 0 HIGH. Une app y passe par son catalogue. |
+| pnpm : un verrou reformaté (v2.120.0) | Un verrou qu'un autre outil a reformaté (Prettier : clés entre guillemets doubles, accolades à espaces) se révise comme pnpm l'écrit : la montée d'un paquet à portée s'applique, et les versions que la révision ne touche pas gardent l'entrée de l'arbre. |
+| Listes de dépendances : plus de 128 fichiers (v2.120.0) | La demande de production porte autant de fichiers que le plan en lit (`source.limits.input_files`, 1 024 au plus), et son refus nomme la borne franchie, le nombre de fichiers ou leurs octets. |
+
+## 5 septendecemcenties. v2.120.1 (en production depuis le 2026-12-08)
+
+| Fonction | Ce qui change |
+|---|---|
+| Bun : la révision d'un bun.lock écrit par un autre Bun (v2.120.1) | Les montées et les versions forcées déclarées (`build.bun.dependency_updates`, `build.bun.dependency_overrides`) révisent un `bun.lock` qu'un autre Bun a écrit : la production les place sans monter les paquets partagés, et Bun relit la liste figée sans la récrire. Jusqu'à la v2.120.0, une telle révision était refusée (`ENV_BUN_DEPENDENCY_UPDATE_REVISION`). |
+| Chaînes d'outils de build sans les HIGH corrigés en amont (v2.120.1) | Catalogues `2026.12.08.bun.5` (Bun v4, 0 HIGH), `2026.12.08.node.15` et `2026.12.08.node-libraries.10` (Node v14 et v15), `2026.12.08.go.22` (Go v20 et v21) ; restent acceptés, datés, ce que seul tar 8 corrige et les HIGH des pnpm 11.6.0 et 11.10.0 servis exprès. |
+| pnpm : une clé d'overrides de l'app jamais écrite deux fois (v2.120.1) | La révision n'écrit pas une seconde fois dans `pnpm-workspace.yaml` une clé d'overrides que l'app déclare, et une version forcée sur une telle clé est refusée en la nommant (`ENV_DEPENDENCY_REQUEST_INVALID`). |
+| Go : l'erreur de `go get` entière, et dans l'échec de l'app (v2.120.1) | Le refus d'une montée déclarée (`ENV_GO_MODULE_UPDATE_FAILED`) garde l'erreur de Go jusqu'à 1000 caractères, sans les dossiers du cache de modules : un import trouvé dans deux modules nomme les deux modules et leurs versions. `last_failure` (`paas apps`, `paas apps info`) porte `detail`, le refus dans les mots de l'étape. |
+| Scan : le fichier de chaque constat d'un paquet de langage (v2.120.1) | `paas builds cve` nomme, pour chaque constat d'un paquet de langage, le fichier de l'image qui le porte (`pkg_path` ; `path` dans la liste bloquante ; colonne `TARGET` de la CLI), le `package.json` d'un paquet npm : la copie à monter ou à exclure (`build.*.runtime_exclude_paths`) se lit dans le rapport. |
 
 ## 6. Prévu
 

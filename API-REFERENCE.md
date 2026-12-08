@@ -2,7 +2,7 @@
 
 # Référence de l'API tenant
 
-446 opérations, vérifiées contre l'API 2.119.5. Base : `https://console.di2amp.com/api`. Contrat complet : [`openapi.yaml`](openapi.yaml). Authentification, enveloppes, erreurs et pagination : [`API.md`](API.md). Les types sont décrits à la fin : [Types](#types).
+446 opérations, vérifiées contre l'API 2.120.1. Base : `https://console.di2amp.com/api`. Contrat complet : [`openapi.yaml`](openapi.yaml). Authentification, enveloppes, erreurs et pagination : [`API.md`](API.md). Les types sont décrits à la fin : [Types](#types).
 
 | Domaine | Contenu | Opérations |
 |---|---|---|
@@ -8016,6 +8016,7 @@ L'échec du dernier déploiement d'une application, dans la liste (`last_failure
 | `installed` | string | oui |
 | `fixed` | string | oui |
 | `target` | string | oui |
+| `path` | string | non |
 | `title` | string | oui |
 
 ### Type `BreakdownByApp`
@@ -12215,6 +12216,7 @@ Qui doit agir sur un échec (API 2.31.0). `Cust` : le paas.xml ou le dépôt de 
 | `installed_version` | string | oui |
 | `fixed_version` | string | oui |
 | `target` | string | oui |
+| `pkg_path` | string | oui |
 | `title` | string | oui |
 
 ### Type `Workspace`

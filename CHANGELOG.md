@@ -3,6 +3,19 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.120.1 — 2026-12-08
+
+- **CLI `paas-apps` 2.120.1**, vérifiée contre l’API client **2.120.1** : le contrat public garde ses 446
+  opérations ; le rapport CVE d’un build (`paas builds cve`) donne `pkg_path` à chaque faille et `path` à chaque faille
+  bloquante, le fichier de l’image qui porte le paquet, que la colonne `TARGET` montre.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.1 : cinq corrections : en Bun, les montées et les versions forcées déclarées révisent un `bun.lock` qu'un autre Bun a écrit ; les chaînes d'outils de build sans les HIGH que leurs amonts corrigent (catalogues `2026.12.08.bun.5`, `node.15`, `node-libraries.10` et `go.22`) ; une clé d'overrides pnpm que l'app déclare n'est jamais écrite deux fois ; le refus d'une montée Go garde l'erreur de `go get` entière, et le `last_failure` d'une app porte `detail` ; chaque faille d'un paquet de langage nomme le fichier de l'image qui le porte.
+
+## v2.120.0 — 2026-12-08
+
+- **CLI `paas-apps` 2.120.0**, vérifiée contre l’API client **2.120.0** : le contrat public garde ses 446
+  opérations, inchangées.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.0 : une capacité et cinq corrections : en Bun, `build.bun.runtime_exclude_paths` laisse hors de l'image servie ce qui ne sert qu'au build ; le refus d'une montée Go nomme l'erreur de `go get` ; un vendor PHP livré sans composer.json garde les paquets installés hors de lui, par les greffons d'installation déclarés ; l'image servie par Bun sur OpenSSL 4.0.4 (catalogue `2026.12.07.bun.4`) ; un verrou pnpm reformaté se révise comme pnpm l'écrit ; la production d'une liste porte autant de fichiers que le plan en lit.
+
 ## v2.119.5 — 2026-12-07
 
 - **CLI `paas-apps` 2.119.5**, vérifiée contre l’API client **2.119.5** : le contrat public garde ses 446
