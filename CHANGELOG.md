@@ -3,6 +3,24 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.120.5 — 2026-12-09
+
+- **CLI `paas-apps` 2.120.5**, vérifiée contre l’API client **2.120.5** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.5 : cinq corrections : en pnpm 12, une version forcée passe aussi aux instances que le verrou tient comme pair ; en Bun, 1 024 paquets ajoutés au plus, et les plages non tenues nommées d'un coup avec la version forcée qui les fixe ; les catalogues Node `node.16`, `node-yarn.6` et `node-npm.8` (image d'exécution Debian 12 v3, glibc 2.36-9+deb12u15) et `node-yarn-libraries.3` (OpenSSL 4.0.4-r0) ; le SBOM d'une app PHP au vendor commité que le build refait.
+
+## v2.120.4 — 2026-12-09
+
+- **CLI `paas-apps` 2.120.4**, vérifiée contre l’API client **2.120.4** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.4 : cinq corrections : en pnpm, un paquet que les overrides de l'app fixent par le catalogue de pnpm-workspace.yaml (`catalog:`) se monte par l'entrée de ce catalogue ; un journal de build qui n'est pas de l'UTF-8 valide est enregistré ; en Bun, 128 versions forcées au plus ; le catalogue PHP `2026.12.09.php.37` (sqlite-libs 3.54.1-r0) ; le SBOM d'une app PHP ne garde plus le paquet Composer du dossier qu'un paquet placé remplace.
+
+## v2.120.3 — 2026-12-09
+
+- **CLI `paas-apps` 2.120.3**, vérifiée contre l’API client **2.120.3** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.3 : cinq corrections : la liste de dépendances produite d'une app se relit avec autant de sources que sa demande en porte (1 024 au plus) ; en Yarn classique, une version forcée remplace un paquet par un autre, publié sous un autre nom (`nom=cible@X.Y.Z`), et le binaire lancé d'une dépendance directe forcée se vérifie sur l'entrée que la liste produite tient pour elle ; en Bun, deux montées d'un même paquet élèvent chacune sa ligne de version ; le catalogue Go `2026.12.08.go.23` (les chaînes d'outils de `go.22`).
+
 ## v2.120.2 — 2026-12-08
 
 - **CLI `paas-apps` 2.120.2**, vérifiée contre l’API client **2.120.2** : le contrat public garde ses 446

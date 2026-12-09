@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-08 : plateforme v2.120.2, CLI 2.120.2, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-09 : plateforme v2.120.5, CLI 2.120.5, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1574,6 +1574,36 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | pnpm 12 : une révision de montées seules garde ce que rien ne monte (v2.120.2) | Une révision de montées seules garde les arêtes vers un paquet de plusieurs versions du verrou que rien ne monte, et un pair qu'aucun paquet ne fournit suit la montée de l'instance qu'il tenait (rollup `*` d'un plugin : 4.52.4 → 4.59.0). Jusqu'à la v2.120.1, pnpm rebranchait ces paquets sur une autre version du verrou, et la liste était refusée (`ENV_PNPM_DEPENDENCY_UPDATE_REVISION`). |
 | Bun : le plan d'une app Bun à 256 Kio (v2.120.2) | Le plan d'une app Bun a 256 Kio, comme celui d'une app pnpm ou Yarn : il voyage toujours compressé et grandit avec la liste que la plateforme produit (`build.bun.dependency_updates`, `build.bun.dependency_overrides`). Jusqu'à la v2.120.1, 64 Kio : un plan de 3 montées et 49 versions forcées (80 390 octets) était refusé (`ENV_PLAN_LIMIT`). |
 | L'échec d'une app porte le détail de tout refus (v2.120.2) | `last_failure` (`paas apps`, `paas apps info`) porte `detail` pour tout refus qui a un message : celui du diagnostic d'un plan refusé, sa clé devant, et celui d'un refus que la plateforme reconnaît dans ce qu'une commande a écrit. Jusqu'à la v2.120.1, seul un refus écrit « CODE: détail » par une étape en donnait un. |
+
+## 5 novemdecemcenties. v2.120.3 (en production depuis le 2026-12-09)
+
+| Fonction | Ce qui change |
+|---|---|
+| Listes de dépendances : autant de sources que la demande (v2.120.3) | La provenance d'une liste produite se relit avec autant de sources que sa demande en porte (`source.limits.input_files`, 1 024 au plus). Jusqu'à la v2.120.2, 128 au plus : la liste d'un espace de travail pnpm de plus de 128 manifestes, produite, était refusée à sa livraison (`ENV_DEPENDENCY_DELIVERY_INVALID`). |
+| Yarn classique : le binaire lancé d'une dépendance forcée (v2.120.3) | Le binaire lancé d'une dépendance directe forcée (`build.node.dependency_overrides`) se vérifie sur l'entrée que la liste produite tient pour elle, la version forcée étant sa spécification dans la copie de build. Jusqu'à la v2.120.2, le plan était refusé (`ENV_NODE_BASE_PARAMETERS_INVALID`). |
+| Yarn classique : un paquet remplacé par un autre nom (v2.120.3) | `build.node.dependency_overrides` admet `nom=cible@X.Y.Z`, comme en Yarn berry : la résolution `npm:cible@X.Y.Z`, et la spécification d'une dépendance directe ; chaque motif du paquet remplacé à la version de la cible, depuis son archive. Jusqu'à la v2.120.2, refusé (`ENV_YARN_DEPENDENCY_OVERRIDE_ALIAS_UNSUPPORTED`). |
+| Bun : une montée par ligne de version (v2.120.3) | `build.bun.dependency_updates` : deux montées d'un même paquet élèvent chacune les instances de sa ligne (sa majeure, ou `0.y`), un paquet que le verrou tient en plusieurs lignes ; une seule élève toutes les instances sous elle, comme avant. |
+| Catalogue Go go.23 (v2.120.3) | Les chaînes d'outils de build de go.22, leurs failles acceptées reconduites au 08/01/2027 (ce que seul tar 8 corrige, et les pnpm servis exprès), avec deux de tar 7.5.24 relevées le 08/12. |
+
+## 5 viginticenties. v2.120.4 (en production depuis le 2026-12-09)
+
+| Fonction | Ce qui change |
+|---|---|
+| pnpm : un paquet que le catalogue fixe (v2.120.4) | Un paquet que les overrides de l'app fixent par le catalogue de pnpm-workspace.yaml (`catalog:`) se monte par l'entrée de ce catalogue (un correctif de l'arbre) : la liste produite l'enregistre, chaque instance passe à cette version, et le plan la montre avec les versions forcées ; le refus nomme chaque override qui diffère. Jusqu'à la v2.120.3, refusé à la production de la liste (`ENV_PNPM_DEPENDENCY_UPDATE_REVISION`). |
+| Journal de build hors UTF-8 (v2.120.4) | Un journal de build qui n'est pas de l'UTF-8 valide (sa queue coupée dans un caractère) est enregistré, décodé avec perte. Jusqu'à la v2.120.3, le plan de contrôle le refusait, et le build, son image poussée, était marqué en échec. |
+| Bun : 128 versions forcées (v2.120.4) | `build.bun.dependency_overrides` admet 128 versions forcées (64 jusqu'à la v2.120.3) : la famille d'un framework et les autres versions forcées d'une app y tiennent. |
+| Catalogue PHP php.37 (v2.120.4) | Les 17 recettes de php.36, avec sqlite-libs 3.54.1-r0 là où l'image le porte (trois failles HIGH sur 3.53.4-r0), xz-libs, libffi et imagemagick à jour ; PHP, ses extensions et la configuration inchangés. |
+| SBOM : le dossier qu'un paquet placé remplace (v2.120.4) | D'une app PHP, le paquet Composer qu'un `installed.json` de l'arbre installe au dossier qu'un paquet placé remplace (`source.packages.<chemin>.replaces`) ne figure plus au SBOM : seul le paquet placé y nomme le dossier. |
+
+## 5 viginticenties. v2.120.5 (en production depuis le 2026-12-09)
+
+| Fonction | Ce qui change |
+|---|---|
+| pnpm 12 : une version forcée et ses pairs (v2.120.5) | Une version forcée (`build.node.dependency_overrides`) passe aussi aux instances que le verrou tient comme pair (un pair facultatif qu'aucun parent ne fournit, que pnpm résout depuis le graphe), quand leur plage l'admet : l'override de pnpm ne touche jamais un pair. Jusqu'à la v2.120.4, la révision laissait ce pair à son ancienne version, et le plan refusait la liste (`ENV_PNPM_DEPENDENCY_OVERRIDE_REVISION`). |
+| Bun : 1 024 paquets ajoutés, plages nommées d'un coup (v2.120.5) | Une révision Bun ajoute 1 024 paquets au plus (512 jusqu'à la v2.120.4) ; le refus d'une dépendance hors de sa plage (`ENV_BUN_DEPENDENCY_UPDATE_DEPENDENCY`) nomme d'un coup toutes celles des entrées placées (8 au plus), chacune avec l'override ou la version forcée de l'app qui la fixe. |
+| Catalogues Node 24.22.3 Debian 12 (v2.120.5) | node.16, node-yarn.6 et node-npm.8 servent l'image d'exécution v3 : glibc 2.36-9+deb12u15 du dépôt de sécurité Debian (libc6 2.36-9+deb12u14 : CVE-2026-136270, HIGH) ; recettes et chaînes d'outils inchangées. |
+| Catalogue node-yarn-libraries.3 (v2.120.5) | L'image d'exécution Wolfi Node 24.22.3 v2, OpenSSL 4.0 en 4.0.4-r0 (deux failles HIGH sur 4.0.3-r8), celle de node-libraries.9 et .10 ; recette et chaîne d'outils inchangées. |
+| SBOM : un vendor refait au build (v2.120.5) | D'une app PHP au vendor commité que le build refait (`composer-install-lock-v1`), le paquet Composer que son `installed.json` installe au dossier d'un paquet placé quitte aussi le SBOM : la préparation lit ce fichier là où elle remet le vendor refait. |
 
 ## 6. Prévu
 
