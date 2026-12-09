@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-08 : plateforme v2.120.1, CLI 2.120.1, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-08 : plateforme v2.120.2, CLI 2.120.2, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1566,6 +1566,14 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | pnpm : une clé d'overrides de l'app jamais écrite deux fois (v2.120.1) | La révision n'écrit pas une seconde fois dans `pnpm-workspace.yaml` une clé d'overrides que l'app déclare, et une version forcée sur une telle clé est refusée en la nommant (`ENV_DEPENDENCY_REQUEST_INVALID`). |
 | Go : l'erreur de `go get` entière, et dans l'échec de l'app (v2.120.1) | Le refus d'une montée déclarée (`ENV_GO_MODULE_UPDATE_FAILED`) garde l'erreur de Go jusqu'à 1000 caractères, sans les dossiers du cache de modules : un import trouvé dans deux modules nomme les deux modules et leurs versions. `last_failure` (`paas apps`, `paas apps info`) porte `detail`, le refus dans les mots de l'étape. |
 | Scan : le fichier de chaque constat d'un paquet de langage (v2.120.1) | `paas builds cve` nomme, pour chaque constat d'un paquet de langage, le fichier de l'image qui le porte (`pkg_path` ; `path` dans la liste bloquante ; colonne `TARGET` de la CLI), le `package.json` d'un paquet npm : la copie à monter ou à exclure (`build.*.runtime_exclude_paths`) se lit dans le rapport. |
+
+## 5 octodecemcenties. v2.120.2 (en production depuis le 2026-12-08)
+
+| Fonction | Ce qui change |
+|---|---|
+| pnpm 12 : une révision de montées seules garde ce que rien ne monte (v2.120.2) | Une révision de montées seules garde les arêtes vers un paquet de plusieurs versions du verrou que rien ne monte, et un pair qu'aucun paquet ne fournit suit la montée de l'instance qu'il tenait (rollup `*` d'un plugin : 4.52.4 → 4.59.0). Jusqu'à la v2.120.1, pnpm rebranchait ces paquets sur une autre version du verrou, et la liste était refusée (`ENV_PNPM_DEPENDENCY_UPDATE_REVISION`). |
+| Bun : le plan d'une app Bun à 256 Kio (v2.120.2) | Le plan d'une app Bun a 256 Kio, comme celui d'une app pnpm ou Yarn : il voyage toujours compressé et grandit avec la liste que la plateforme produit (`build.bun.dependency_updates`, `build.bun.dependency_overrides`). Jusqu'à la v2.120.1, 64 Kio : un plan de 3 montées et 49 versions forcées (80 390 octets) était refusé (`ENV_PLAN_LIMIT`). |
+| L'échec d'une app porte le détail de tout refus (v2.120.2) | `last_failure` (`paas apps`, `paas apps info`) porte `detail` pour tout refus qui a un message : celui du diagnostic d'un plan refusé, sa clé devant, et celui d'un refus que la plateforme reconnaît dans ce qu'une commande a écrit. Jusqu'à la v2.120.1, seul un refus écrit « CODE: détail » par une étape en donnait un. |
 
 ## 6. Prévu
 

@@ -3,6 +3,13 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.120.2 — 2026-12-08
+
+- **CLI `paas-apps` 2.120.2**, vérifiée contre l’API client **2.120.2** : le contrat public garde ses 446
+  opérations, sans changement ; `last_failure` (`paas apps`, `paas apps info`) porte `detail` pour tout refus qui a un
+  message, dont le diagnostic d’un plan refusé, sa clé devant.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.2 : trois corrections : une révision pnpm 12 de montées seules garde ce que rien ne monte, et un pair qu'aucun paquet ne fournit suit la montée de l'instance qu'il tenait ; le plan d'une app Bun a 256 Kio, comme celui d'une app pnpm ou Yarn ; le `last_failure` d'une app porte `detail` pour tout refus qui a un message, dont le diagnostic d'un plan refusé.
+
 ## v2.120.1 — 2026-12-08
 
 - **CLI `paas-apps` 2.120.1**, vérifiée contre l’API client **2.120.1** : le contrat public garde ses 446
