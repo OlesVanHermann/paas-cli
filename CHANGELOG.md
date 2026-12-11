@@ -3,6 +3,12 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.120.6 — 2026-12-10
+
+- **CLI `paas-apps` 2.120.6**, vérifiée contre l’API client **2.120.6** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.6 : cinq corrections : en Composer, un dossier du vendor installé remplacé par un paquet npm publié (`build.php.composer_replacements`) ; en PHP, des fichiers ajoutés à l'arbre servi (`build.php.files`) ; en Bundler, une gem forcée au-delà de la plage qu'une autre gem du verrou lui donne (`build.ruby.dependency_overrides`) ; les catalogues Node `node.17`, `node-libraries.11`, `node-yarn.7`, `node-yarn-libraries.4` et `node-npm.9` sur des chaînes d'outils refaites ; le plan de contrôle sur la base Ubuntu 24.04 v2.
+
 ## v2.120.5 — 2026-12-09
 
 - **CLI `paas-apps` 2.120.5**, vérifiée contre l’API client **2.120.5** : le contrat public garde ses 446

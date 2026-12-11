@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-09 : plateforme v2.120.5, CLI 2.120.5, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-10 : plateforme v2.120.6, CLI 2.120.6, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1604,6 +1604,16 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Catalogues Node 24.22.3 Debian 12 (v2.120.5) | node.16, node-yarn.6 et node-npm.8 servent l'image d'exécution v3 : glibc 2.36-9+deb12u15 du dépôt de sécurité Debian (libc6 2.36-9+deb12u14 : CVE-2026-136270, HIGH) ; recettes et chaînes d'outils inchangées. |
 | Catalogue node-yarn-libraries.3 (v2.120.5) | L'image d'exécution Wolfi Node 24.22.3 v2, OpenSSL 4.0 en 4.0.4-r0 (deux failles HIGH sur 4.0.3-r8), celle de node-libraries.9 et .10 ; recette et chaîne d'outils inchangées. |
 | SBOM : un vendor refait au build (v2.120.5) | D'une app PHP au vendor commité que le build refait (`composer-install-lock-v1`), le paquet Composer que son `installed.json` installe au dossier d'un paquet placé quitte aussi le SBOM : la préparation lit ce fichier là où elle remet le vendor refait. |
+
+## 5 viginticenties. v2.120.6 (en production depuis le 2026-12-10)
+
+| Fonction | Ce qui change |
+|---|---|
+| Composer : remplacer un dossier du vendor installé (v2.120.6) | `build.php.composer_replacements` (8 au plus) remplace, après l'installation Composer, un dossier du vendor par un paquet npm publié, quand un paquet Composer livre une copie vulnérable d'une bibliothèque que son amont ne monte pas : l'archive du registre npm vérifiée par son empreinte d'intégrité, les chemins gardés remis en place, le reçu dans l'image (`/opt/paas-dependencies/composer.replaced.json`). |
+| PHP : des fichiers ajoutés à l'arbre servi (v2.120.6) | `build.php.files` (avec `composer-install-lock-v1`) pose dans l'arbre servi jusqu'à 8 fichiers que l'arbre n'a pas (texte statique, 4 096 octets au plus) : le réglage qu'exige une version forcée ou remplacée, une clé de licence open source par exemple. Écrits dans l'étape Composer, copiés dans l'image ; jamais de secret. |
+| Bundler : une version forcée au-delà d'une plage (v2.120.6) | `build.ruby.dependency_overrides` (`nom@X.Y.Z`, 16 au plus) force une gem au-delà de la plage qu'une autre gem du verrou lui donne : le verrou, la gemspec de cette gem et le Gemfile racine sont révisés ensemble, et l'installation figée les accepte. |
+| Catalogues Node : chaînes d'outils refaites (v2.120.6) | node.17, node-libraries.11, node-yarn.7, node-yarn-libraries.4 et node-npm.9 servent les chaînes d'outils pnpm v16 et v17, Yarn v11 et v12 et Yarn berry v12, refaites pour les HIGH corrigés en amont (OpenSSL 4.0.4-r0 ; node-gyp, npm et leurs copies à jour). |
+| Plan de contrôle : base Ubuntu 24.04 v2 (v2.120.6) | L'image du plan de contrôle repose sur la base v2, aux archives signées du 09/12 (glibc 2.39-0ubuntu8.13), dont la définition est versionnée au dépôt. |
 
 ## 6. Prévu
 
