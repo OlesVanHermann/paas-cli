@@ -3,6 +3,18 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.120.8 — 2026-12-12
+
+- **CLI `paas-apps` 2.120.8**, vérifiée contre l’API client **2.120.8** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.8 : six corrections : le catalogue PHP php.38 sans vulnérabilité ; en pnpm, des correctifs de source déclarés (la forme complète de patches), appliqués au build ; un job paas run en échec qui ne met plus l'app en erreur ; une valeur scellée qui remplace une valeur tirée ; paas run -- CMD dans l'environnement de l'app ; l'alerte d'une app que l'entrée n'atteint plus, qui nomme de nouveau l'état de son Service.
+
+## v2.120.7 — 2026-12-11
+
+- **CLI `paas-apps` 2.120.7**, vérifiée contre l’API client **2.120.7** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.7 : cinq corrections : en Composer, un remplacement du vendor qui passe quand le dossier vient d'une couche inférieure de l'image ; en Bun, une liste produite qui se relit en verrou figé, une version forcée admise hors de la plage d'une entrée placée, des montées jugées par les entrées qui restent ; une app que l'entrée n'atteint plus, signalée et raccordée sans déploiement.
+
 ## v2.120.6 — 2026-12-10
 
 - **CLI `paas-apps` 2.120.6**, vérifiée contre l’API client **2.120.6** : le contrat public garde ses 446

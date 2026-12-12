@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-10 : plateforme v2.120.6, CLI 2.120.6, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-12 : plateforme v2.120.8, CLI 2.120.8, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1614,6 +1614,27 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Bundler : une version forcée au-delà d'une plage (v2.120.6) | `build.ruby.dependency_overrides` (`nom@X.Y.Z`, 16 au plus) force une gem au-delà de la plage qu'une autre gem du verrou lui donne : le verrou, la gemspec de cette gem et le Gemfile racine sont révisés ensemble, et l'installation figée les accepte. |
 | Catalogues Node : chaînes d'outils refaites (v2.120.6) | node.17, node-libraries.11, node-yarn.7, node-yarn-libraries.4 et node-npm.9 servent les chaînes d'outils pnpm v16 et v17, Yarn v11 et v12 et Yarn berry v12, refaites pour les HIGH corrigés en amont (OpenSSL 4.0.4-r0 ; node-gyp, npm et leurs copies à jour). |
 | Plan de contrôle : base Ubuntu 24.04 v2 (v2.120.6) | L'image du plan de contrôle repose sur la base v2, aux archives signées du 09/12 (glibc 2.39-0ubuntu8.13), dont la définition est versionnée au dépôt. |
+
+## 5 viginticenties. v2.120.7 (en production depuis le 2026-12-11)
+
+| Fonction | Ce qui change |
+|---|---|
+| Composer : un remplacement du vendor sous overlayfs (v2.120.7) | Le remplacement d'un dossier du vendor (`build.php.composer_replacements`) copie ses chemins gardés au lieu de les renommer : il passe quand ce dossier vient d'une couche inférieure de l'image. Jusqu'à la v2.120.6, l'étape s'arrêtait (`ENV_COMPOSER_REPLACEMENT_IO`). |
+| Bun : une liste qui se relit en verrou figé (v2.120.7) | La révision d'une liste Bun (`build.bun.dependency_updates`, `build.bun.dependency_overrides`) retire les entrées qu'elle rend orphelines, comme la lecture de Bun les nettoie ; 2 048 paquets ajoutés au plus. Jusqu'à la v2.120.6, Bun refusait en verrou figé une liste produite qui les gardait. |
+| Bun : une version forcée hors d'une plage placée (v2.120.7) | Le contrôle du plan admet une dépendance qu'une version forcée tient hors de la plage d'une entrée placée, et un paquet déclaré que la révision rend orphelin ; chacun est nommé dans le plan. Jusqu'à la v2.120.6, ces deux cas étaient refusés. |
+| Bun : des montées jugées par les entrées qui restent (v2.120.7) | Une montée n'est jugée que par les entrées qui restent dans la liste, et la liste produite par toutes celles qu'elle garde ; la révision retire ce qu'elle a placé sous une entrée devenue orpheline, et replace une dépendance qu'un placement masquait. |
+| Entrée : une app que l'entrée n'atteint plus (v2.120.7) | Une app en service que l'entrée n'atteint plus (son Service ou son alias absent ou faux, la page 503) est signalée par la plateforme et raccordée par l'exploitant, sans déploiement. Rien à déclarer dans paas.xml. |
+
+## 5 viginticenties. v2.120.8 (en production depuis le 2026-12-12)
+
+| Fonction | Ce qui change |
+|---|---|
+| PHP : le catalogue php.38 (v2.120.8) | Les dix-sept images PHP de `2026.12.12.php.38` sont refaites avec apache2 2.4.72, apk-tools 3.0.12 et imagemagick 7.1.2.37 : aucune vulnérabilité au scan. Déclarer `<catalogue>2026.12.12.php.38</catalogue>`. Jusqu'à la v2.120.7, php.37 portait apache2 2.4.71, que le scan bloquait. |
+| pnpm : des correctifs de source déclarés (v2.120.8) | La forme complète de `patches` (un diff unifié d'un fichier de l'arbre, `sha256_before`, `sha256_after`, `source_sha256` en option) s'applique au build de la recette pnpm, avant l'installation ; les tests lisent alors l'image (`build.test.tree` = `built`). Refus nommés `ENV_SOURCE_PATCH_*`. Jusqu'à la v2.120.7, aucune recette n'exécutait cette clé. |
+| `paas run` en échec (v2.120.8) | Un job `paas run` qui échoue ne met plus l'app en erreur. Rien à déclarer dans paas.xml. |
+| Secrets : une valeur scellée après une valeur tirée (v2.120.8) | Une valeur scellée remplace la valeur que la plateforme avait tirée sous le même nom ; une valeur posée par le tenant reste (`V2_SECRET_SEALED_HELD`). Jusqu'à la v2.120.7, ce passage était refusé sur une app en service. |
+| `paas run -- CMD` dans l'environnement de l'app (v2.120.8) | Sur une image construite par la v2.120.8 ou après, la commande voit les variables, relais et certificats des services du paas.xml, sans les étapes du cycle de vie ; sur une image plus ancienne, la réponse le dit, et `paas builds rebuild` la refait. |
+| Entrée : l'alerte d'une app non servie (v2.120.8) | L'alerte d'une app que l'entrée n'atteint plus nomme de nouveau l'état de son Service. Rien à déclarer dans paas.xml. |
 
 ## 6. Prévu
 
