@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-12 : plateforme v2.120.8, CLI 2.120.8, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-14 : plateforme v2.120.12, CLI 2.120.12, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1635,6 +1635,33 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Secrets : une valeur scellée après une valeur tirée (v2.120.8) | Une valeur scellée remplace la valeur que la plateforme avait tirée sous le même nom ; une valeur posée par le tenant reste (`V2_SECRET_SEALED_HELD`). Jusqu'à la v2.120.7, ce passage était refusé sur une app en service. |
 | `paas run -- CMD` dans l'environnement de l'app (v2.120.8) | Sur une image construite par la v2.120.8 ou après, la commande voit les variables, relais et certificats des services du paas.xml, sans les étapes du cycle de vie ; sur une image plus ancienne, la réponse le dit, et `paas builds rebuild` la refait. |
 | Entrée : l'alerte d'une app non servie (v2.120.8) | L'alerte d'une app que l'entrée n'atteint plus nomme de nouveau l'état de son Service. Rien à déclarer dans paas.xml. |
+
+## 5 viginticenties. v2.120.9 (en production depuis le 2026-12-13)
+
+| Fonction | Ce qui change |
+|---|---|
+| `paas run` sur une image construite il y a plus de 24 h (v2.120.9) | `paas run` et les jobs déclarés admettent l'image servie par le plan gelé de son propre build, le scan vérifié au build : un run passe sur une image de plus de 24 h, ou dont la recette a changé depuis son build. Rien à déclarer dans paas.xml. Jusqu'à la v2.120.8, le run était refusé (`admission_no_admissible_build`), et `paas builds rebuild` ne le rétablissait que pour 24 h. |
+| `paas builds rebuild` : « ready » à la fin de la fenêtre (v2.120.9) | Le suivi d'un déploiement reste à `deploying` jusqu'au verdict de la fenêtre de stabilité de la release (ready, crashloop, failed). Rien à déclarer dans paas.xml. Jusqu'à la v2.120.8, « ready » était annoncé à l'ouverture de la fenêtre, avant tout pod prêt de la release. |
+
+## 5 viginticenties. v2.120.10 (en production depuis le 2026-12-13)
+
+| Fonction | Ce qui change |
+|---|---|
+| `paas run -- CMD` dans l'environnement d'une app PHP, Python ou Ruby (v2.120.10) | Sur une image que démarre l'entrée PHP, Python ou Ruby et construite par la v2.120.10 ou après, la commande passe par le mode one-off de cette entrée : elle voit les variables, relais et certificats des services du paas.xml, sans les étapes du cycle de vie ni le serveur. Sur une image plus ancienne, la réponse le dit, et `paas builds rebuild` la refait. Rien à déclarer dans paas.xml. |
+
+## 5 viginticenties. v2.120.11 (en production depuis le 2026-12-13)
+
+| Fonction | Ce qui change |
+|---|---|
+| `patches` appliqué par la recette Bun (v2.120.11) | Une app Bun peut déclarer des correctifs de son code (`<patches>`, forme complète : le diff unifié d'un fichier de l'arbre, ses empreintes avant et après) : la plateforme les vérifie au plan, les applique une fois au build, dans un étage d'où `bun-build` copie l'arbre, et les tests lisent l'image construite (`build.test.tree` = `built`) ; l'image porte l'étiquette `paas.io.source-patches`. Jusqu'à la v2.120.10, une app Bun qui en déclarait était refusée. Les plans Bun faits par la v2.120.11 ont une nouvelle empreinte. |
+
+## 5 viginticenties. v2.120.12 (en production depuis le 2026-12-14)
+
+| Fonction | Ce qui change |
+|---|---|
+| Catalogue Bun `2026.12.13.bun.6` sur Node 26.15.0 (v2.120.12) | Même recette `bun-1.4.4-v1` ; les images d'exécution et de build passent à Node 26.15.0 : le 13/12, Wolfi ne servait la correction de quatre failles HIGH de Node 24.22.3 que dans Node 26, et ces failles arrêtaient au scan toute app Bun. Une app y passe par sa ligne `<catalogue>`. |
+| Lignes Node 24 et frontaux Go sur Node 24.24.0 (v2.120.12) | `2026.12.13.node.18`, `node-yarn.8`, `node-npm.10`, `node-libraries.12` et `node-yarn-libraries.5` servent et construisent sur Node 24.24.0, la publication de sécurité Node du 07/12 ; `go.24` y construit et teste les frontaux des apps Go. Leurs recettes sont nommées en 24.24.0 (`node-24.24.0-…`). Une app y passe par ses lignes `<runtime_version>`, `<recipe>`, `<catalogue>` (et la version de `build.node` si elle l'épingle). |
+| `build.env` lu par la recette Bun (v2.120.12) | Les variables du build d'une app Bun (par exemple `VITE_ADMIN_API_HOST=auto`) et l'adresse de l'app (`{{app.public_url}}`, `{{app.host}}`, avec les tests sur l'arbre construit) sont posées après l'installation hors réseau et avant `build.bun.build_script`, comme pour une app Node servie. Jusqu'à la v2.120.11, une app Bun qui en déclarait était refusée. |
 
 ## 6. Prévu
 

@@ -3,6 +3,24 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.120.12 — 2026-12-14
+
+- **CLI `paas-apps` 2.120.12**, vérifiée contre l’API client **2.120.12** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.12 : quatre corrections : une app Bun peut déclarer des correctifs de son code (patches, vérifiés au plan, appliqués une fois au build) et des variables de build (build.env, l'adresse de l'app comprise) ; le catalogue Bun bun.6 sert et construit sur Node 26.15.0 ; les lignes Node 24 et les frontaux des apps Go passent à Node 24.24.0.
+
+## v2.120.10 — 2026-12-13
+
+- **CLI `paas-apps` 2.120.10**, vérifiée contre l’API client **2.120.10** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.10 : une correction : sur une image que démarre l'entrée PHP, Python ou Ruby, paas run -- CMD passe par le mode one-off de cette entrée et voit les variables, relais et certificats des services, sans les étapes du cycle de vie ni le serveur.
+
+## v2.120.9 — 2026-12-13
+
+- **CLI `paas-apps` 2.120.9**, vérifiée contre l’API client **2.120.9** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.9 : deux corrections : paas run et les jobs déclarés passent sur une image construite il y a plus de 24 h, ou dont la recette a changé depuis son build ; le suivi d'un déploiement reste à deploying jusqu'au verdict de la fenêtre de stabilité de la release, au lieu d'annoncer ready à son ouverture.
+
 ## v2.120.8 — 2026-12-12
 
 - **CLI `paas-apps` 2.120.8**, vérifiée contre l’API client **2.120.8** : le contrat public garde ses 446
