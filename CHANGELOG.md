@@ -3,6 +3,12 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.120.14 — 2026-12-15
+
+- **CLI `paas-apps` 2.120.14**, vérifiée contre l’API client **2.120.14** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.120.14 : cinq corrections : une app Python à versions exactes (uv.lock, poetry.lock) peut forcer une version au-delà des plages déclarées, nommées au plan et au journal du build ; une montée déclarée retire le paquet qu'elle laisse sans usage ; la recette .NET lit les secrets de build (build.secrets), jamais gardés dans l'image ; le catalogue .NET dotnet.4 passe à ASP.NET Core 10.0.16 et au SDK 10.0.116 ; le catalogue Ruby 4.0 ruby40.4 porte la commande ps complète.
+
 ## v2.120.12 — 2026-12-14
 
 - **CLI `paas-apps` 2.120.12**, vérifiée contre l’API client **2.120.12** : le contrat public garde ses 446

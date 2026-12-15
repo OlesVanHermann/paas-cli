@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-14 : plateforme v2.120.12, CLI 2.120.12, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-15 : plateforme v2.120.14, CLI 2.120.14, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1662,6 +1662,22 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Catalogue Bun `2026.12.13.bun.6` sur Node 26.15.0 (v2.120.12) | Même recette `bun-1.4.4-v1` ; les images d'exécution et de build passent à Node 26.15.0 : le 13/12, Wolfi ne servait la correction de quatre failles HIGH de Node 24.22.3 que dans Node 26, et ces failles arrêtaient au scan toute app Bun. Une app y passe par sa ligne `<catalogue>`. |
 | Lignes Node 24 et frontaux Go sur Node 24.24.0 (v2.120.12) | `2026.12.13.node.18`, `node-yarn.8`, `node-npm.10`, `node-libraries.12` et `node-yarn-libraries.5` servent et construisent sur Node 24.24.0, la publication de sécurité Node du 07/12 ; `go.24` y construit et teste les frontaux des apps Go. Leurs recettes sont nommées en 24.24.0 (`node-24.24.0-…`). Une app y passe par ses lignes `<runtime_version>`, `<recipe>`, `<catalogue>` (et la version de `build.node` si elle l'épingle). |
 | `build.env` lu par la recette Bun (v2.120.12) | Les variables du build d'une app Bun (par exemple `VITE_ADMIN_API_HOST=auto`) et l'adresse de l'app (`{{app.public_url}}`, `{{app.host}}`, avec les tests sur l'arbre construit) sont posées après l'installation hors réseau et avant `build.bun.build_script`, comme pour une app Node servie. Jusqu'à la v2.120.11, une app Bun qui en déclarait était refusée. |
+
+## 5 viginticenties. v2.120.13 (en production depuis le 2026-12-14)
+
+| Fonction | Ce qui change |
+|---|---|
+| Catalogue .NET `2026.12.14.dotnet.4` (v2.120.13) | Recette `dotnet-10.0.116-v1` : ASP.NET Core 10.0.16 et SDK 10.0.116, pris aux archives officielles de Microsoft, images à 0 CRITICAL et 0 HIGH ; l'outil `dotnet-user-jwts`, qui portait Microsoft.Bcl.Cryptography 10.0.2, reste hors de l'image du SDK. Une app y passe par ses lignes `<recipe>` et `<catalogue>`. |
+| Python : paquet laissé orphelin par une montée (v2.120.13) | Sur une liste exacte, `build.python.dependency_updates` retire de la liste produite ce que la montée laisse exigé par rien, nommé dans le plan ; jamais un paquet que le projet exige lui-même ; un registre qui ne répond pas laisse la liste entière. |
+| Python : version forcée sur une liste exacte (v2.120.13) | Au plan et à la production de la liste, `build.python.dependency_overrides` s'applique aussi à `uv.lock`, `poetry.lock`, `Pipfile.lock` et aux requirements à versions exactes : la plage de tout paquet qui exige le paquet forcé, et celle de l'app, sont passées outre et nommées dans la liste produite (`# plage passée outre : …`) et dans le plan ; toute autre exigence non tenue est refusée, nommée ; un paquet forcé que la liste n'a pas s'y ajoute si un de ses paquets l'exige. À la v2.120.13, le build vérifie encore la liste installée par `pip check`, qui refuse la plage passée outre d'un paquet installé : une telle app ne se construit qu'à partir de la v2.120.14. |
+
+## 5 viginticenties. v2.120.14 (en production depuis le 2026-12-15)
+
+| Fonction | Ce qui change |
+|---|---|
+| `build.secrets` lu par la recette .NET (v2.120.14) | Chaque secret déclaré de l'app est monté sous son nom sur les étapes qui lancent MSBuild (restauration, build, publication, cible), jamais dans une couche ni dans le plan ; MSBuild le lit comme une propriété : `SIXLABORSLICENSEKEY` est `$(SixLaborsLicenseKey)`, la clé de licence qu'exige ImageSharp 3.2 au build Release. Les tests tournent sur l'arbre construit (`build.test.tree` = `built`). Jusqu'à la v2.120.13, refusé. |
+| Python : version forcée sur une liste exacte, jusqu'au build (v2.120.14) | Le `pip check` de l'installation n'accepte que les plages que la liste produite nomme passées outre (paquet, version, paquet forcé), chacune écrite au journal du build ; toute autre incohérence reste refusée. Une app qui force ainsi une version sur `uv.lock` ou `poetry.lock` se construit désormais. |
+| Catalogue Ruby 4.0 `2026.12.14.ruby40.4` (v2.120.14) | Même recette `ruby40-bundler-offline-v1`, même Ruby 4.0.10 ; l'image d'exécution v5 porte procps 4.0.8 : `ps -o rss= -p PID` répond (le `ps` de BusyBox n'a pas `-p`). Images à 0 CRITICAL et 0 HIGH. Une app y passe par sa ligne `<catalogue>`. |
 
 ## 6. Prévu
 
