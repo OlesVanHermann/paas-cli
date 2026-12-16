@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-15 : plateforme v2.120.14, CLI 2.120.14, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-16 : plateforme v2.121.1, CLI 2.121.1, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1678,6 +1678,28 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | `build.secrets` lu par la recette .NET (v2.120.14) | Chaque secret déclaré de l'app est monté sous son nom sur les étapes qui lancent MSBuild (restauration, build, publication, cible), jamais dans une couche ni dans le plan ; MSBuild le lit comme une propriété : `SIXLABORSLICENSEKEY` est `$(SixLaborsLicenseKey)`, la clé de licence qu'exige ImageSharp 3.2 au build Release. Les tests tournent sur l'arbre construit (`build.test.tree` = `built`). Jusqu'à la v2.120.13, refusé. |
 | Python : version forcée sur une liste exacte, jusqu'au build (v2.120.14) | Le `pip check` de l'installation n'accepte que les plages que la liste produite nomme passées outre (paquet, version, paquet forcé), chacune écrite au journal du build ; toute autre incohérence reste refusée. Une app qui force ainsi une version sur `uv.lock` ou `poetry.lock` se construit désormais. |
 | Catalogue Ruby 4.0 `2026.12.14.ruby40.4` (v2.120.14) | Même recette `ruby40-bundler-offline-v1`, même Ruby 4.0.10 ; l'image d'exécution v5 porte procps 4.0.8 : `ps -o rss= -p PID` répond (le `ps` de BusyBox n'a pas `-p`). Images à 0 CRITICAL et 0 HIGH. Une app y passe par sa ligne `<catalogue>`. |
+
+## 5 unviginticenties. v2.121.0 (en production depuis le 2026-12-16)
+
+| Fonction | Ce qui change |
+|---|---|
+| Rust : monter une crate du verrou, `build.rust.dependency_updates` (v2.121.0) | Chaque entrée `nom@X.Y.Z` (64 au plus) monte une crate du `Cargo.lock` dans la ligne que Cargo tient pour compatible. L'arbre de l'app ne change pas : la plateforme l'applique à la copie de build du verrou, et le reçu du build liste chaque changement. Refus nommés : `ENV_RUST_DEPENDENCY_UPDATE_INVALID`, `ENV_RUST_DEPENDENCY_UPDATE_UNMATCHED`, `ENV_RUST_DEPENDENCY_UPDATE_REFUSED`. |
+| pnpm : une version forcée prend la place des `overrides` de l'app (v2.121.0) | `build.node.dependency_overrides` remplace, dans la copie de build, les `overrides` de l'app qui visent ce paquet, par nom, par plage ou par parent ; le plan les cite. Jusqu'à la v2.120.14, refusé. Limitée à un parent (`parent>nom@X.Y.Z`), elle le reste. |
+| Rust : le scan lit les crates des binaires servis (v2.121.0) | Les binaires portent la liste des crates liées (`cargo auditable`) ; le scan et le SBOM la lisent. Jusque-là, aucune crate n'était nommée. Une app y passe par sa ligne `<catalogue>` : `2026.12.16.rust.4`. |
+| Rust : image d'exécution avec OpenSSL 4.0.4 (v2.121.0) | Le catalogue `2026.12.16.rust.4` sert une image d'exécution à 0 CRITICAL et 0 HIGH ; la précédente portait 4 HIGH d'OpenSSL 4.0.3, qui refusaient au scan toute app Rust reconstruite. Même recette, même Rust 1.99.1. |
+| Go 1.27.5, catalogue `2026.12.15.go.25` (v2.121.0) | La publication de sécurité du 08/12 : six CVE de la bibliothèque standard, que tout binaire embarque. Recettes `go-1.27.5-*`, mêmes images d'exécution. Une app y passe par ses lignes `<recipe>`, `<runtime_version>` et `<catalogue>`. |
+
+## 5 unviginticenties. v2.121.1 (en production depuis le 2026-12-16)
+
+| Fonction | Ce qui change |
+|---|---|
+| Yarn classique : `build.node.workspaces` pour une app servie ou un site publié (v2.121.1) | 1 à 32 membres, comme le `package.json` de la racine les écrit, installés avec l'app depuis son seul `yarn.lock`. Jusqu'à la v2.121.0, réservé au frontal d'une app Go : `ENV_YARN_WORKSPACES_UNSUPPORTED`. |
+| npm : un plan de 256 Kio (v2.121.1) | Comme en pnpm, Yarn et Bun. Jusqu'à la v2.121.0, 128 Kio avec `assets` ou `install_scripts`, 64 sans : une app de 709 paquets était refusée (`ENV_PLAN_LIMIT`). |
+| npm : une version forcée atteint ce que demande un autre paquet monté ou forcé (v2.121.1) | `build.node.dependency_overrides` tient partout, quelle que soit la plage demandée : avec sqlite3 6, node-gyp 12 et tar 8.1.9 forcés, la liste gardait un tar 7.5.24 sous chacun des deux premiers. Limitée à un parent lui-même monté ou forcé (`parent>nom@X.Y.Z`), elle est admise. |
+| Python : les extras d'un `requirements.txt` à versions exactes (v2.121.1) | `django-allauth[mfa]==65.19.4` : ce que l'extra exige entre dans la liste que la plateforme résout pour une montée ou une version forcée. Jusqu'à la v2.121.0, ces paquets manquaient à l'app. |
+| Python : la liste d'une app dont un paquet n'est publié qu'en source (v2.121.1) | Ce que ce paquet demande est lu dans son archive, vérifiée par l'empreinte du registre, quand elle le déclare elle-même ; sa construction n'est plus lancée pour produire la liste. Jusqu'à la v2.121.0, borgbackup 1.4.5, dont la construction cherche des en-têtes, empêchait toute montée et toute version forcée (`ENV_DEPENDENCY_RESOLUTION_FAILED`). |
+| Python : extensions C publiées en source seulement (v2.121.1) | Cython 3.3.2 et pkgconfig 1.6.0 sont parmi les outils publiés ; `acl-dev`, `lz4-dev` et `xxhash-dev` s'ouvrent à `build.python.build_packages` par le catalogue `2026.12.16.packages.17`, qui met aussi à jour 12 paquets système. borgbackup 1.4.5 se construit ainsi. |
+| Catalogue Rust `2026.12.16.rust.4` (v2.121.1) | L'image qui prépare les sources est la même que celle qui construit, à 0 CRITICAL et 0 HIGH. Publié le 16/12. |
 
 ## 6. Prévu
 

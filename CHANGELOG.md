@@ -3,6 +3,12 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.121.1 — 2026-12-16
+
+- **CLI `paas-apps` 2.121.1**, vérifiée contre l’API client **2.121.1** : le contrat public garde ses 446
+  opérations, sans changement.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.121.1 : deux fonctions : une crate du Cargo.lock se monte par une option (build.rust.dependency_updates) ; en pnpm, une version forcée prend la place des overrides de l'app ; neuf corrections : le scan lit les crates des binaires Rust ; l'image d'exécution Rust passe à OpenSSL 4.0.4 (catalogue rust.4) ; Go 1.27.5 (catalogue go.25) ; les espaces de travail de Yarn classique, pour une app servie ou un site publié ; un plan npm de 256 Kio ; une version npm forcée tenue aussi sous un autre paquet forcé ; les extras d'un requirements.txt à versions exactes ; la liste d'une app dont un paquet Python n'est publié qu'en source, produite sans lancer la construction de ce paquet ; Cython 3, pkgconfig et les en-têtes acl, lz4 et xxhash pour le construire (catalogue packages.17).
+
 ## v2.120.14 — 2026-12-15
 
 - **CLI `paas-apps` 2.120.14**, vérifiée contre l’API client **2.120.14** : le contrat public garde ses 446
