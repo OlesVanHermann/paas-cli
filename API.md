@@ -1,36 +1,36 @@
 # API tenant du PaaS di2amp : guide
 
-Ce guide explique les règles communes à toute l'API. Le détail des **446
+Ce guide explique les règles communes à toute l'API. Le détail des **444
 opérations** de l'API client, domaine par domaine, est dans la
 **[référence générée](API-REFERENCE.md)**. Le contrat machine, qui fait foi, est
 [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3), vérifié contre
-l'API **2.121.1**.
+l'API **2.122.1**.
 
 | Élément | Valeur |
 |---|---|
 | URL de base | `https://console.di2amp.com/api` |
 | Versionnement | Chemins préfixés par `/v1/` |
 | Format | JSON (`Accept: application/json`, `Content-Type: application/json`) |
-| Authentification | Jeton Bearer (JWT), sauf pour les 29 opérations publiques |
+| Authentification | Jeton Bearer (JWT), sauf pour les 28 opérations publiques |
 
 | Domaine | Opérations |
 |---|---|
-| [`apps`](API-REFERENCE.md#domaine-apps) : applications, cycle de vie, processus, restauration | 63 |
+| [`apps`](API-REFERENCE.md#domaine-apps) : applications, cycle de vie, processus, restauration | 73 |
 | [`ai`](API-REFERENCE.md#domaine-ai) : agents IA, points de terminaison IA, GPU, fine-tuning | 45 |
 | [`addons`](API-REFERENCE.md#domaine-addons) : bases de données, caches, recherche, sauvegardes | 42 |
-| [`auth`](API-REFERENCE.md#domaine-auth) : connexion, MFA, OAuth, sessions, jetons, clés | 40 |
-| [`billing`](API-REFERENCE.md#domaine-billing) : offres, consommation, factures, paiement | 36 |
+| [`auth`](API-REFERENCE.md#domaine-auth) : connexion, MFA, OAuth, sessions, jetons, clés | 38 |
+| [`billing`](API-REFERENCE.md#domaine-billing) : offres, consommation, factures, paiement | 39 |
 | [`tenant`](API-REFERENCE.md#domaine-tenant) : SSO, identité, SMTP, réseau, RGPD | 36 |
-| [`config`](API-REFERENCE.md#domaine-config) : variables, secrets, coffres externes | 34 |
+| [`config`](API-REFERENCE.md#domaine-config) : variables, secrets, coffres externes | 37 |
 | [`observability`](API-REFERENCE.md#domaine-observability) : journaux, métriques, traces, alertes, statut | 29 |
-| [`builds`](API-REFERENCE.md#domaine-builds) : builds, preuves de sécurité, tests, pipelines | 22 |
+| [`builds`](API-REFERENCE.md#domaine-builds) : builds, preuves de sécurité, tests, pipelines | 23 |
 | [`deploys`](API-REFERENCE.md#domaine-deploys) : déploiements, promotion, canary, retour arrière | 14 |
 | [`git`](API-REFERENCE.md#domaine-git) : dépôt lié, accès Git, sources externes | 13 |
 | [`meta`](API-REFERENCE.md#domaine-meta) : santé, régions, conformité | 10 |
 | [`functions`](API-REFERENCE.md#domaine-functions) : fonctions serverless | 10 |
 | [`team`](API-REFERENCE.md#domaine-team) : membres, invitations, espaces | 10 |
 | [`environments`](API-REFERENCE.md#domaine-environments) : environnements d'exécution | 9 |
-| [`volumes`](API-REFERENCE.md#domaine-volumes) : volumes persistants et instantanés | 9 |
+| [`volumes`](API-REFERENCE.md#domaine-volumes) : volumes persistants et instantanés | 10 |
 | [`domains`](API-REFERENCE.md#domaine-domains) : domaines personnalisés | 6 |
 
 ## Authentification
@@ -38,8 +38,9 @@ l'API **2.121.1**.
 1. `POST /v1/auth/login` avec `{"email", "password"}` renvoie une paire de
    jetons. D'autres parcours existent : inscription, OAuth, MFA, SSO (voir
    [`auth`](API-REFERENCE.md#domaine-auth)).
-2. Chaque appel authentifié envoie `Authorization: Bearer <access_token>`. Un
-   jeton personnel ou une clé API s'utilise de la même façon.
+2. Chaque appel authentifié envoie `Authorization: Bearer <access_token>`. Une
+   clé API s'utilise de la même façon. Elle se crée avec une limite (`scopes`) :
+   `read`, `deploy`, `write` ou `*`, seule ou sur une app (`app:<id>:deploy`).
 3. Le jeton d'accès est un JWT. La claim `exp` donne son expiration (en
    secondes Unix) et la claim `tenant` son tenant. Rafraîchissez-le avant
    l'expiration avec `POST /v1/auth/refresh` (`{"refresh_token"}`) ; les
@@ -105,9 +106,10 @@ tenant ; un 404 **sans** corps, que la route n'existe pas sur ce serveur.
 |---|---|---|
 | 400 | requête impossible dans l'état actuel (par exemple restaurer une application qui n'est pas supprimée) | non |
 | 401 | jeton absent, invalide, expiré ou révoqué | après rafraîchissement, une fois |
+| 403 | demande refusée à ce compte ou à cette clé : adresse à confirmer (`email_not_verified`), limite de la clé (`key_limit`), compte fermé (`account_suspended`) | non |
 | 404 | ressource ou route inconnue | non |
 | 422 | corps invalide | non |
-| 429, 502, 503, 504 | surcharge ou indisponibilité | oui pour une lecture ; pour une écriture, seulement avec une `Idempotency-Key` honorée |
+| 429, 502, 503, 504 | trop de demandes (`Retry-After` : secondes à attendre), surcharge ou indisponibilité | oui pour une lecture ; pour une écriture, seulement avec une `Idempotency-Key` honorée |
 
 ## Échec d'un build ou d'un déploiement : paas.error.v1
 

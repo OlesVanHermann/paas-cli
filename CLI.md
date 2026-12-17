@@ -3,8 +3,8 @@
 `paas-apps` est la nouvelle CLI du PaaS di2amp.
 
 Elle s'installe à côté de `paas`, sans le remplacer. Sa version suit celle de la
-plateforme : la 2.121.1, vérifiée contre l'API 2.121.1, offre deux niveaux :
-- `paas-apps api`, qui donne accès aux **446 opérations** de l'API client ;
+plateforme : la 2.122.1, vérifiée contre l'API 2.122.1, offre deux niveaux :
+- `paas-apps api`, qui donne accès aux **444 opérations** de l'API client ;
 - des commandes métier, pour la session, la lecture des applications, des
   builds et des releases, et le diagnostic complet d'un échec (voir
   [Diagnostiquer un échec](#diagnostiquer-un-échec)). Les autres viendront au

@@ -1,6 +1,6 @@
 ---
 name: paas-api
-description: Appelle directement l'API HTTP tenant du PaaS di2amp (https://console.di2amp.com/api/v1) avec curl et jq, sans exposer les secrets. Couvre les 446 opérations de l'API client — applications, addons, builds, déploiements, configuration et secrets, domaines, volumes, observabilité, équipe, tenant, facturation, IA, fonctions — avec la référence complète dans API-REFERENCE.md, et la lecture de l'erreur complète d'un build ou d'un déploiement en échec (paas.error.v1 : cause, failles CVE, diagnostics du paas.xml, tests, démarrage, marche à suivre). À utiliser pour interroger, diagnostiquer ou piloter le PaaS di2amp sans la CLI, ou pour connaître le format exact d'une requête ou d'une réponse.
+description: Appelle directement l'API HTTP tenant du PaaS di2amp (https://console.di2amp.com/api/v1) avec curl et jq, sans exposer les secrets. Couvre les 444 opérations de l'API client — applications, addons, builds, déploiements, configuration et secrets, domaines, volumes, observabilité, équipe, tenant, facturation, IA, fonctions — avec la référence complète dans API-REFERENCE.md, et la lecture de l'erreur complète d'un build ou d'un déploiement en échec (paas.error.v1 : cause, failles CVE, diagnostics du paas.xml, tests, démarrage, marche à suivre). À utiliser pour interroger, diagnostiquer ou piloter le PaaS di2amp sans la CLI, ou pour connaître le format exact d'une requête ou d'une réponse.
 ---
 
 # API tenant du PaaS di2amp
@@ -117,11 +117,12 @@ réservez-la aux corps sans secret. Pour un corps qui contient un secret
 | Réponse | Sens | Action |
 |---|---|---|
 | 401 JSON `{"error":{"code":"unauthorized",…}}` | Jeton absent, expiré ou révoqué | `paas-apps whoami` (rafraîchit la session), sinon `paas-apps login --web` |
+| 403 JSON | Adresse du compte à confirmer (`email_not_verified`), clé créée avec une limite qui ne couvre pas la demande (`key_limit`), compte fermé (`account_suspended`) | Lire `message` ; ne pas réessayer |
 | 404 JSON `{"error":{"code":"not_found",…}}` | Application ou objet inconnu dans le tenant | Vérifier le nom ou l'identifiant |
 | 404 **sans corps** | La route n'existe pas sur ce serveur | Ne pas réessayer |
 | 400 JSON | Requête impossible dans l'état actuel | Lire `message` et `action` |
 | 422 en texte brut | Corps JSON invalide (champ manquant…) | Corriger le corps d'après le schéma |
-| 429, 502, 503, 504 | Surcharge ou indisponibilité | Réessayer une lecture, avec une attente croissante |
+| 429, 502, 503, 504 | Surcharge ou indisponibilité | Réessayer une lecture, avec une attente croissante ; un 429 qui porte `Retry-After` dit combien de secondes attendre |
 
 Le champ `error` peut aussi contenir `field`, `keys` (noms seulement) et
 `action`. Avant d'afficher un message d'erreur, vérifiez qu'il ne contient

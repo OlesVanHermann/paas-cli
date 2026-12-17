@@ -3,6 +3,13 @@
 La version publiée porte un tag Git `vX.Y.Z`. `paas-apps --version` donne la
 version installée.
 
+## v2.122.1 — 2026-12-17
+
+- **CLI `paas-apps` 2.122.1**, vérifiée contre l’API client **2.122.1** : le contrat public a 444
+  opérations. `get_oauth_url` et `oauth_callback` en sortent : le serveur ne les sert plus, et la connexion par le
+  navigateur (`paas-apps login --web`) ne s'en servait pas. `login` et `signup` déclarent leur réponse 429.
+- **Documentation du `paas.xml`** à jour de la plateforme 2.122.1 : aucune clé du fichier ne change. Ce que l'API répond de nouveau : 403 email_not_verified à la première création d'un compte neuf dont l'adresse n'est pas confirmée ; 403 key_limit quand une clé créée avec une limite (scopes : read, deploy, write ou *, seule ou sur une app) ne couvre pas la demande ; 403 account_suspended pour un compte fermé ; 429 avec le délai après trop d'essais de connexion ou d'inscriptions. La connexion par le navigateur (paas-apps login --web) ouvre le compte relié à cette identité, et lui seul.
+
 ## v2.121.1 — 2026-12-16
 
 - **CLI `paas-apps` 2.121.1**, vérifiée contre l’API client **2.121.1** : le contrat public garde ses 446

@@ -3,9 +3,9 @@ info:
   title: PaaS di2amp — API tenant
   version: 0.1.0
   description: |
-    Contrat de l'API tenant du PaaS di2amp, vérifié contre l'API 2.121.1.
+    Contrat de l'API tenant du PaaS di2amp, vérifié contre l'API 2.122.1.
 
-    Il couvre les 446 opérations accessibles aux clients et fait foi pour le SDK `paas-sdk` et la CLI `paas-apps` de ce dépôt.
+    Il couvre les 444 opérations accessibles aux clients et fait foi pour le SDK `paas-sdk` et la CLI `paas-apps` de ce dépôt.
 
     Enveloppes des réponses (`x-paas-envelope`) :
     - `data` : `{ "data": T }`
@@ -32,7 +32,7 @@ info:
     l'en-tête `Idempotency-Key` : rejouer la même requête avec la même clé ne
     l'exécute qu'une fois. Les autres écritures ne doivent jamais être rejouées
     automatiquement.
-  x-paas-api-version-tested: 2.121.1
+  x-paas-api-version-tested: 2.122.1
 servers:
 - url: https://console.di2amp.com/api
   description: Production (préfixe `/api` devant `/v1/...`)
@@ -8229,6 +8229,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '422':
           $ref: '#/components/responses/UnprocessableBody'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /v1/auth/logout:
     post:
       operationId: logout
@@ -8338,45 +8340,6 @@ paths:
                   stub: {}
                   note: {}
                 additionalProperties: true
-  /v1/auth/oauth/{provider}:
-    post:
-      operationId: get_oauth_url
-      tags:
-      - auth
-      summary: URL de connexion OAuth d'un fournisseur
-      security: []
-      x-paas-envelope: data
-      parameters:
-      - name: provider
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OAuthUrlRequest'
-      responses:
-        '200':
-          description: Succès
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - data
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      url: {}
-                    additionalProperties: true
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/UnprocessableBody'
   /v1/auth/oauth/{provider}/authorize:
     get:
       operationId: oauth_authorize
@@ -8445,41 +8408,6 @@ paths:
                     additionalProperties: true
         '404':
           $ref: '#/components/responses/NotFound'
-    post:
-      operationId: oauth_callback
-      tags:
-      - auth
-      summary: Termine une connexion OAuth
-      security: []
-      x-paas-envelope: data
-      parameters:
-      - name: provider
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OAuthCallbackRequest'
-      responses:
-        '200':
-          description: Succès
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - data
-                properties:
-                  data:
-                    $ref: '#/components/schemas/AuthTokenPair'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/UnprocessableBody'
   /v1/auth/refresh:
     post:
       operationId: refresh_token
@@ -8565,6 +8493,8 @@ paths:
                     $ref: '#/components/schemas/SignupResponse'
         '422':
           $ref: '#/components/responses/UnprocessableBody'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /v1/auth/ssh-keys:
     get:
       operationId: list_ssh_keys
@@ -13446,6 +13376,14 @@ components:
         text/plain:
           schema:
             type: string
+    TooManyRequests:
+      description: |
+        Trop de demandes : l'en-tête `Retry-After` dit, en secondes, quand
+        recommencer.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDocument'
     ServiceUnavailable:
       description: Dépendance indisponible
       content:
@@ -17787,20 +17725,6 @@ components:
       required:
       - provider
       - client_id
-    OAuthCallbackRequest:
-      type: object
-      properties:
-        code:
-          type: string
-      required:
-      - code
-    OAuthUrlRequest:
-      type: object
-      properties:
-        redirect_uri:
-          type: string
-      required:
-      - redirect_uri
     ObservabilityConfig:
       type: object
       properties:

@@ -1,6 +1,6 @@
 # Guide : écrire, vérifier et pousser un paas.xml
 
-État au 2026-12-16, plateforme v2.121.1, CLI 2.121.1. Chaque commande et chaque code d'erreur cités ici ont été
+État au 2026-12-17, plateforme v2.122.1, CLI 2.122.1. Chaque commande et chaque code d'erreur cités ici ont été
 mesurés, à la version qu'ils nomment.
 
 ## 1. Partir d'un exemple ou d'un squelette
@@ -237,6 +237,8 @@ paas config plan --catalogue ../catalogue-store.json
 | Une app PHP qui joint MariaDB sans ouvrir TLS (v2.81.41) | MariaDB refuse le transport en clair | `services.<nom>.local_endpoint` (`<port>13306</port>`), et l'app vise `127.0.0.1` à ce port (`{{services.<nom>.local_port}}`) |
 | Un installateur qui se croit configuré dès que son fichier existe (Mautic) | Un lien de fichier avec `create` crée le fichier vide ; l'installateur exige aussi son dossier inscriptible | Lier le dossier entier au volume (`<create>directory</create>`) : le fichier est absent avant l'installation, l'installateur l'y écrit |
 | L'installateur web reste public tant que l'app n'est pas installée | N'importe qui pourrait le terminer | Installer sans navigateur : `account` (mot de passe généré), `lifecycle.start_files` en `absent-only` pour le fichier que lit l'installateur en ligne de commande, `lifecycle.install`, un contrôle `ready` sur le compte (v2.81.43). Le client lit le compte par `paas-apps api call --yes submit_installation_credentials <app_id>` |
+| 403 `email_not_verified` à la première création (v2.122.0) | Le compte est nouveau et son adresse n'est pas confirmée | Ouvrir le lien reçu à l'inscription ; sinon en demander un autre (`POST /v1/auth/resend-verification`) ou écrire à l'opérateur |
+| 403 `key_limit` (v2.122.1) | La clé a été créée avec une limite (`scopes`) qui ne couvre pas cette demande | Créer une clé dont la limite la couvre : `read`, `deploy`, `write` ou `*`, ou `app:<id>:<l'un des quatre>` pour une seule app |
 | `ENV_TECHNICAL_ACCOUNT_COMMAND_INVALID` (PHP) | Le mot de passe du compte initial n'arrive à l'installateur ni par son entrée standard ni par un fichier de démarrage | `lifecycle.install.stdin_template` avec `{{account.password}}`, ou (v2.81.43) un fichier de `lifecycle.start_files` qui le contient |
 | Recevoir le courrier de ses domaines sans adresse propre (v2.78.5) | Le port 25 de l'adresse partagée ne sert qu'une app | Déclarer `<route>mx</route>` sur le port 25 ; vérifier le domaine dans l'app ; poser `<domaine> MX 10 <hôte entrant>` (`paas apps info`) ; l'opérateur ouvre `--public` |
 | Servir IMAP ou POP à ses utilisateurs sur l'adresse partagée (v2.78.5) | 143 et 110 ne servent qu'une app | Déclarer `<route>login</route>` ; les identifiants sont `compte@domaine`, un domaine vérifié de l'app ; le serveur accepte un login en clair du réseau du cluster |

@@ -1,6 +1,6 @@
 # Fonctionnalités du paas.xml — disponibles et prévues
 
-État au 2026-12-16 : plateforme v2.121.1, CLI 2.121.1, catalogue de production du même jour. « Disponible » veut dire
+État au 2026-12-17 : plateforme v2.122.1, CLI 2.122.1, catalogue de production du même jour. « Disponible » veut dire
 accepté par `paas config plan` ; « prouvé » veut dire en service depuis un exemple de cette bibliothèque. La
 liste de toutes les clés, avec leur statut, est dans [PAASXML-REFERENCE.md](PAASXML-REFERENCE.md) : depuis v2.38.4, chaque statut y est
 mesuré recette par recette (npm, pnpm, Yarn, PHP, Python, Python fermé, Ruby, Go, Go + npm, Go + Yarn, Dockerfile) sur un exemple minimal, et un test
@@ -1700,6 +1700,32 @@ La recette de v2.81.0 sur des apps réelles : chaque défaut trouvé est corrig�
 | Python : la liste d'une app dont un paquet n'est publié qu'en source (v2.121.1) | Ce que ce paquet demande est lu dans son archive, vérifiée par l'empreinte du registre, quand elle le déclare elle-même ; sa construction n'est plus lancée pour produire la liste. Jusqu'à la v2.121.0, borgbackup 1.4.5, dont la construction cherche des en-têtes, empêchait toute montée et toute version forcée (`ENV_DEPENDENCY_RESOLUTION_FAILED`). |
 | Python : extensions C publiées en source seulement (v2.121.1) | Cython 3.3.2 et pkgconfig 1.6.0 sont parmi les outils publiés ; `acl-dev`, `lz4-dev` et `xxhash-dev` s'ouvrent à `build.python.build_packages` par le catalogue `2026.12.16.packages.17`, qui met aussi à jour 12 paquets système. borgbackup 1.4.5 se construit ainsi. |
 | Catalogue Rust `2026.12.16.rust.4` (v2.121.1) | L'image qui prépare les sources est la même que celle qui construit, à 0 CRITICAL et 0 HIGH. Publié le 16/12. |
+
+## 5 duoviginticenties. v2.122.0 (en production depuis le 2026-12-17)
+
+| Fonction | Ce qui change |
+|---|---|
+| Un nouveau compte confirme son adresse (v2.122.0) | Un compte créé à partir de cette version se connecte et lit ; il crée des apps et des services une fois l'adresse confirmée par le lien reçu. D'ici là, toute création répond 403 `email_not_verified`. Un autre message se demande par `POST /v1/auth/resend-verification`. Les comptes d'avant ne changent pas. |
+| Suspendre un compte le ferme (v2.122.0, opérateurs) | `paasops lifecycle suspend <tenant> --reason` : connexion, sessions, clés, Git et constructions refusés (403 `account_suspended`) ; apps, tâches planifiées et exécutions arrêtées en 30 secondes ; utilisateur Keycloak désactivé. `unsuspend` rend tout comme avant. |
+| Confirmer une adresse à la main (v2.122.0, opérateurs) | `paasops lifecycle confirm-address <tenant> --reason`, quand le message n'est pas arrivé ; tracé dans l'audit. |
+| Essais limités (v2.122.0) | 10 mots de passe faux en 15 minutes pour un compte, 50 essais depuis une adresse ; inscriptions : 5 par heure et par adresse, 30 en tout. Au-delà, 429 avec `Retry-After`. Une adresse d'où le compte s'est déjà connecté garde son propre décompte. |
+| Sécurité : la connexion par Keycloak (v2.122.0) | `paas login --web` n'ouvre que le compte relié à cet utilisateur Keycloak, jamais celui qui a la même adresse, et n'en crée plus. Sans compte relié : 403 `account_not_linked`. Les comptes existants ont été reliés au premier démarrage. |
+| Sécurité : chaque jeton a son usage (v2.122.0) | Un jeton de renouvellement n'ouvre plus l'API, un jeton d'accès ne renouvelle plus une session (401 `token_wrong_use`). Si la base de données ne répond pas, l'accès est refusé (503). |
+| Sécurité : ce qui n'est plus sur un nom public (v2.122.0) | L'administration de Keycloak, les jetons du realm des opérateurs et les routes internes de l'API répondent 404 ; depuis la v2.122.1, les jetons des opérateurs se demandent sur leur seul site. |
+| Console : les clés des réglages (v2.122.0) | Une clé créée dans la page des réglages fonctionne, et la révoquer l'arrête. Jusqu'à la v2.121.1, cette page rendait une clé sans effet. |
+| Quota gratuit dépassé (v2.122.0) | Toutes les apps du compte et leurs tâches planifiées sont mises en pause, puis rendues. Une partie des apps et toutes les tâches planifiées y échappaient. |
+
+## 5 duoviginticenties. v2.122.1 (en production depuis le 2026-12-17)
+
+| Fonction | Ce qui change |
+|---|---|
+| La page des opérateurs (v2.122.1, opérateurs) | Elle se connecte de nouveau (la v2.122.0 fermait l'adresse dont elle a besoin), par la page de Keycloak. Se déconnecter ferme aussi la session de Keycloak ; un mot de passe se change sur cette page. Le realm des opérateurs refuse un mot de passe envoyé directement. |
+| `paasops auth login` (v2.122.1, opérateurs) | Affiche une adresse et un code à confirmer dans un navigateur : aucun mot de passe n'est tapé dans un terminal. Une session finie est dite en une phrase. |
+| Supprimer un compte l'efface (v2.122.1, opérateurs) | `paasops lifecycle delete <tenant> --reason … --category … --approver … --days 7 --confirm <tenant>` : le compte ferme aussitôt, se rend pendant le délai (`cancel-deletion`, 1 à 30 jours), puis ses apps, bases, dépôts, images, clés et son utilisateur Keycloak sont effacés. Factures, consommation et audit restent. `lifecycle deletions` dit où chacune en est. Sans délai, il faut deux opérateurs. |
+| Un compte suspendu n'a plus rien qui tourne (v2.122.1) | Ses bases et ses autres services s'arrêtent avec ses apps, données gardées, et repartent quand il est rendu. |
+| Les limites d'une clé (v2.122.1) | `POST /v1/tenant/api_keys` avec `scopes` : `read`, `deploy`, `write` ou `*`, seul ou sur une app (`app:<id>:deploy`). Ce que la limite ne dit pas répond 403 `key_limit` ; la valeur d'un secret demande `write`. Seule `*` touche au compte lui-même : une clé limitée ne crée pas de clé. Jusque-là, la limite était gardée et jamais lue. |
+| Compte dont l'adresse n'est pas confirmée (v2.122.1) | Il ne crée pas non plus de clé, ni de l'API ni SSH. |
+| Mots de passe faux (v2.122.1) | Comptés sur tous les realms servis à côté de celui des comptes. |
 
 ## 6. Prévu
 

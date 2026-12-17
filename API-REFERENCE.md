@@ -2,14 +2,14 @@
 
 # Référence de l'API tenant
 
-446 opérations, vérifiées contre l'API 2.121.1. Base : `https://console.di2amp.com/api`. Contrat complet : [`openapi.yaml`](openapi.yaml). Authentification, enveloppes, erreurs et pagination : [`API.md`](API.md). Les types sont décrits à la fin : [Types](#types).
+444 opérations, vérifiées contre l'API 2.122.1. Base : `https://console.di2amp.com/api`. Contrat complet : [`openapi.yaml`](openapi.yaml). Authentification, enveloppes, erreurs et pagination : [`API.md`](API.md). Les types sont décrits à la fin : [Types](#types).
 
 | Domaine | Contenu | Opérations |
 |---|---|---|
 | [`addons`](#domaine-addons) | Services managés attachés aux applications (bases de données, caches, files…) et leurs sauvegardes | 42 |
 | [`ai`](#domaine-ai) | Agents IA, points de terminaison IA, GPU, fine-tuning et bases vectorielles | 45 |
 | [`apps`](#domaine-apps) | Applications du tenant, cycle de vie, restauration, environnements de prévisualisation | 73 |
-| [`auth`](#domaine-auth) | Sessions, connexion (mot de passe, OAuth, MFA), jetons, clés API et clés SSH | 40 |
+| [`auth`](#domaine-auth) | Sessions, connexion (mot de passe, OAuth, MFA), jetons, clés API et clés SSH | 38 |
 | [`billing`](#domaine-billing) | Offres, consommation, factures, moyens de paiement et alertes de dépense | 39 |
 | [`builds`](#domaine-builds) | Constructions d'images, preuves (scan, SBOM, signature), cache et pipelines | 23 |
 | [`config`](#domaine-config) | Variables de configuration, secrets et coffres externes | 37 |
@@ -2747,10 +2747,8 @@ Sessions, connexion (mot de passe, OAuth, MFA), jetons, clés API et clés SSH
 | [`mfa_challenge`](#mfa_challenge) | `POST /v1/auth/mfa-challenge` | Termine une connexion protégée par MFA |
 | [`oauth_providers`](#oauth_providers) | `GET /v1/auth/oauth/configured` | Fournisseurs OAuth configurés pour la connexion |
 | [`get_oauth_providers`](#get_oauth_providers) | `GET /v1/auth/oauth/providers` | Fournisseurs OAuth disponibles |
-| [`get_oauth_url`](#get_oauth_url) | `POST /v1/auth/oauth/{provider}` | URL de connexion OAuth d'un fournisseur |
 | [`oauth_authorize`](#oauth_authorize) | `GET /v1/auth/oauth/{provider}/authorize` | Démarre une connexion OAuth (redirection) |
 | [`oauth_browser_callback`](#oauth_browser_callback) | `GET /v1/auth/oauth/{provider}/callback` | Retour de connexion OAuth dans le navigateur |
-| [`oauth_callback`](#oauth_callback) | `POST /v1/auth/oauth/{provider}/callback` | Termine une connexion OAuth |
 | [`refresh_token`](#refresh_token) | `POST /v1/auth/refresh` | Échange un jeton de rafraîchissement contre une nouvelle paire de jetons |
 | [`resend_verification`](#resend_verification) | `POST /v1/auth/resend-verification` | Renvoie l'e-mail de vérification |
 | [`signup`](#signup) | `POST /v1/auth/signup` | Crée un compte |
@@ -2894,23 +2892,6 @@ Réponse : [`GetOauthProvidersResponse`](#type-getoauthprovidersresponse)
 paas-apps api call get_oauth_providers
 ```
 
-### `get_oauth_url`
-
-URL de connexion OAuth d'un fournisseur
-
-`POST /v1/auth/oauth/{provider}` · publique · réponse `{"data": …}`
-
-| Paramètre | Où | Type | Obligatoire |
-|---|---|---|---|
-| `provider` | chemin | string | oui |
-
-Corps : [`OAuthUrlRequest`](#type-oauthurlrequest)  
-Réponse : [`GetOauthUrlResponse`](#type-getoauthurlresponse)
-
-```bash
-paas-apps api call get_oauth_url <provider> -d '<json>' --yes
-```
-
 ### `oauth_authorize`
 
 Démarre une connexion OAuth (redirection)
@@ -2943,23 +2924,6 @@ Réponse : [`OauthBrowserCallbackResponse`](#type-oauthbrowsercallbackresponse)
 
 ```bash
 paas-apps api call oauth_browser_callback <provider> [-q clé=valeur]
-```
-
-### `oauth_callback`
-
-Termine une connexion OAuth
-
-`POST /v1/auth/oauth/{provider}/callback` · publique · réponse `{"data": …}`
-
-| Paramètre | Où | Type | Obligatoire |
-|---|---|---|---|
-| `provider` | chemin | string | oui |
-
-Corps : [`OAuthCallbackRequest`](#type-oauthcallbackrequest)  
-Réponse : [`AuthTokenPair`](#type-authtokenpair)
-
-```bash
-paas-apps api call oauth_callback <provider> -d '<json>' --yes
 ```
 
 ### `refresh_token`
@@ -9445,12 +9409,6 @@ Un déploiement (release). Dans `list_deploys`, il porte en plus son état coura
 | `stub` | JSON libre | non |
 | `note` | JSON libre | non |
 
-### Type `GetOauthUrlResponse`
-
-| Champ | Type | Obligatoire |
-|---|---|---|
-| `url` | JSON libre | non |
-
 ### Type `GetOpensearchInstanceResponse`
 
 | Champ | Type | Obligatoire |
@@ -10391,18 +10349,6 @@ Fin du journal de l'étape en échec, sans valeur de secret
 |---|---|---|
 | `provider` | string | oui |
 | `client_id` | string | oui |
-
-### Type `OAuthCallbackRequest`
-
-| Champ | Type | Obligatoire |
-|---|---|---|
-| `code` | string | oui |
-
-### Type `OAuthUrlRequest`
-
-| Champ | Type | Obligatoire |
-|---|---|---|
-| `redirect_uri` | string | oui |
 
 ### Type `OauthBrowserCallbackResponse`
 
